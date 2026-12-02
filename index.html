@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Won't Open Apps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm fix-it guide, finding first, then the steps
+   IDEA an atlas plate of one PC's life: three strips on one time axis
+   PICTURE 21 days of one Windows session, sleeps, blocked updates, the restart that never came
+   COLOUR deep sea ground, white ink, sky for healthy and fixed, signal pink for the failure
+   TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
+   LAYOUT title and finding across the top, the plate full width beneath; then fixes in columns, stacked on a phone */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3054;--edge:rgba(255,255,255,.14);--ink:#fff;--soft:#b9cadc;--sky:#8fd3ff;--pink:#ff5c8a;--bar:#3a5a7d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;max-width:20ch;text-wrap:balance}
+h2{font-weight:300;font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;font-weight:600;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--sky)}
+.lede{font-size:19px;color:var(--soft);max-width:62ch}
+.lede b{color:var(--ink);font-weight:600}
+nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:22px;font-size:15px}
+nav a{text-decoration:none;border-bottom:1px solid var(--edge);padding:6px 0}
+nav a:hover{border-color:var(--sky)}
+.plate{margin-top:30px;border-top:1px solid var(--edge);padding-top:18px}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:14px "Hanken Grotesk",system-ui,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.t{fill:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:var(--soft)}
+.key li{display:flex;align-items:center;gap:9px}
+.sw{width:18px;height:10px;flex:none;border-radius:2px}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+.alt{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.cols3{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,44px);align-items:start}
+ul.marks,ol.steps{margin:0;padding:0;list-style:none}
+ul.marks li{padding:10px 0 10px 30px;border-top:1px solid var(--edge);position:relative}
+ul.marks li::before{position:absolute;left:2px;top:9px;font-weight:700}
+.yes li::before{content:"✓";color:var(--sky)}
+.no li::before{content:"✕";color:var(--pink)}
+ol.steps{counter-reset:s}
+ol.steps li{counter-increment:s;padding:10px 0 10px 40px;border-top:1px solid var(--edge);position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--sky);color:var(--bg);font-weight:700;font-size:14px;display:grid;place-items:center}
+kbd{font:600 14px/1 "Hanken Grotesk",system-ui,sans-serif;border:1px solid var(--edge);border-bottom-width:2px;border-radius:5px;padding:3px 6px;white-space:nowrap;background:rgba(255,255,255,.05)}
+code{font:14px/1.5 Consolas,"Cascadia Mono",ui-monospace,monospace;overflow-wrap:anywhere;color:var(--sky)}
+.card{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:clamp(18px,2.4vw,26px)}
+.alt .card{background:rgba(10,37,64,.55)}
+.codebox{border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:#061a2f}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--edge);font-size:14px;color:var(--soft)}
+pre{margin:0;padding:14px 16px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Mono",ui-monospace,monospace;color:#dbe7f3;tab-size:2}
+pre.tall{max-height:420px}
+.btn{font:600 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--sky);color:var(--bg);cursor:pointer}
+.btn:hover{background:#b5e3ff}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn.done{background:var(--ink)}
+.out .w{color:#ffd166}.out .o{color:#7ee0a1}.out .i{color:#9fb3c8}
+.sub{color:var(--soft);font-size:15px}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--pink)}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:820px){.cols,.cols3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lede{font-size:17px}.fig{min-height:280px}}
+@media(prefers-reduced-motion:no-preference){.fixbar{animation:grow 1.2s ease-out .3s both}@keyframes grow{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap">
+  <h1>Apps won't open from Search unless you run them as admin</h1>
+  <p class="lede">If apps open fine from desktop shortcuts but not from the Start menu or Search, the two Windows processes behind Start and Search have probably been running too long. <b>Restarting those two processes fixes it in seconds, and nothing else closes.</b> A real restart of Windows finishes the job.</p>
+  <nav class="scroll" aria-label="Sections">
+   <a href="#match">Does this match?</a>
+   <a href="#fix">Quick fix</a>
+   <a href="#checker">Checker script</a>
+   <a href="#restart">Restart for real</a>
+   <a href="#why">What we know</a>
+  </nav>
+
+  <div class="plate">
+   <h3>One example PC: 21 days without a real restart, then a restart that never happened</h3>
+   <div class="fig" id="fig"><svg id="plate" role="img" aria-label="Timeline from 11 November to 3 December 2026. Windows ran the whole time and went to sleep 59 times. Start and Search ran unbroken until they were restarted on 3 December. 120 app updates failed along the way because their files were in use. A restart requested from the Start menu on 3 December never took place."></svg></div>
+   <ul class="key">
+    <li><span class="sw" style="background:var(--bar)"></span>Running</li>
+    <li><span class="sw" style="background:var(--bg);outline:1px solid var(--soft)"></span>Notch: went to sleep (not a restart)</li>
+    <li><span class="sw" style="background:var(--pink)"></span>Restart chosen from Start, 3 Dec 00:43. It never happened.</li>
+    <li><span class="sw" style="background:var(--sky)"></span>Start and Search restarted, 3 Dec 01:27. Apps open again.</li>
+   </ul>
+   <p class="note">From the System event log of one Windows 11 PC, 11 Nov to 3 Dec 2026.</p>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="match">
+ <div class="wrap">
+  <h2>Does this match your PC?</h2>
+  <div class="cols">
+   <div>
+    <h3>Likely this problem</h3>
+    <ul class="marks yes">
+     <li>Clicking an app in Search or Start does nothing, or it starts and quietly closes.</li>
+     <li>Right-click, <b>Run as administrator</b>, and the same app opens.</li>
+     <li>Desktop shortcuts and File Explorer open apps normally.</li>
+     <li>The PC usually sleeps (lid closed, power button) rather than restarting.</li>
+     <li>You clicked Restart and the PC came back with everything still open.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Probably something else</h3>
+    <ul class="marks no">
+     <li>Apps won't open from anywhere, desktop included.</li>
+     <li>Only one app fails, wherever you open it from.</li>
+     <li>The app fails even with Run as administrator.</li>
+     <li>UAC is switched off (the checker below tells you). Store apps refuse to run that way.</li>
+     <li>A work or school PC that blocks apps by policy.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="fix">
+ <div class="wrap">
+  <h2>Fix it now: restart Start and Search</h2>
+  <p class="sub">Both ways do the same thing. Windows reopens the two processes by itself, and your open apps and files are not touched. Don't use Search to open these tools, since Search is the broken part.</p>
+  <div class="cols" style="margin-top:18px">
+   <div class="card">
+    <h3>With Task Manager, no typing</h3>
+    <ol class="steps">
+     <li>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd> to open Task Manager.</li>
+     <li>On the Processes tab, find <b>Start</b>. Right-click it and choose <b>End task</b>.</li>
+     <li>Do the same for <b>Search</b>.</li>
+     <li>Press the Windows key and open an app from Search. It should start normally.</li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>With one line of PowerShell</h3>
+    <ol class="steps">
+     <li>Press <kbd>Win</kbd> <kbd>R</kbd>, type <code>powershell</code> and press Enter. No admin needed.</li>
+     <li>Paste this line and press Enter:</li>
+    </ol>
+    <div class="codebox" style="margin-top:6px">
+     <div class="codehead"><span>PowerShell</span><button class="btn" type="button" data-copy="oneliner" id="copy-one">Copy</button></div>
+     <pre id="oneliner">Stop-Process -Name StartMenuExperienceHost, SearchHost -Force</pre>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="checker">
+ <div class="wrap">
+  <h2>Not sure? Run the checker first</h2>
+  <div class="cols3">
+   <div>
+    <p>This script reads your settings and the System event log, then tells you how closely your PC matches. It changes nothing unless you answer yes, and then it only restarts Start and Search.</p>
+    <h3 style="margin-top:18px">What it checks</h3>
+    <ul class="marks yes">
+     <li>When Windows really last started. Sleep doesn't count.</li>
+     <li>How long Start and Search have been running.</li>
+     <li>Restarts that were requested but never happened.</li>
+     <li>Sleeps, app updates blocked by files in use, and work waiting for a restart.</li>
+     <li>Whether UAC is on, and whether Fast Startup is on.</li>
+    </ul>
+    <h3 style="margin-top:18px">How to run it</h3>
+    <ol class="steps">
+     <li>Press <kbd>Win</kbd> <kbd>R</kbd>, type <code>powershell</code>, press Enter.</li>
+     <li>Copy the script, paste it into the window, press Enter.</li>
+     <li>Read the verdict, then answer <b>Y</b> to restart Start and Search, or <b>N</b> to leave everything as it is.</li>
+    </ol>
+    <p class="sub" style="margin-top:12px">Pasting into the window works even where running .ps1 files is blocked. Read the script before you run it; it's short.</p>
+   </div>
+   <div>
+    <div class="codebox">
+     <div class="codehead"><span>Check-StartSearch.ps1</span><button class="btn" type="button" data-copy="script" id="copy-script">Copy script</button></div>
+     <pre class="tall" id="script"></pre>
+    </div>
+    <div class="codebox" style="margin-top:16px">
+     <div class="codehead"><span>What it reports for the example PC, before the fix</span></div>
+<pre class="out">Start/Search launch checker
+
+  <span class="w">[WARN]</span> Windows last started 21 days ago (11/11/2026 12:26:58). Sleep and closing the lid don't count.
+  <span class="w">[WARN]</span> Start and Search have been running for 21 days without a fresh start.
+  <span class="i">[INFO]</span> 120 app update(s) failed since then because the app was in use. They finish after a restart.
+  <span class="w">[WARN]</span> A restart was requested 1 time(s) since then (last at 12/03/2026 00:43:41, by StartMenuExperienceHost.exe), but Windows never restarted.
+  <span class="i">[INFO]</span> The PC has gone to sleep 59 time(s) since Windows last started.
+  <span class="i">[INFO]</span> Waiting for a restart: files waiting to be replaced.
+  <span class="o">[OK  ]</span> UAC is on.
+  <span class="i">[INFO]</span> Fast Startup is on, so "Shut down" resumes the old session. Use "Restart" for a clean start.
+
+Verdict: strong match. Start and Search are most likely stale.</pre>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="restart">
+ <div class="wrap">
+  <h2>Then restart Windows for real</h2>
+  <div class="cols">
+   <div>
+    <p>Restarting Start and Search gets you working again. A real restart clears the rest: stuck app updates install and pending files get replaced.</p>
+    <ul class="marks yes">
+     <li>Use <b>Start, Power, Restart</b>. Avoid <b>Shut down</b>: with Fast Startup on, Windows saves its core session and resumes it at power-on, so it never starts fresh.</li>
+     <li>If you click Restart and nothing happens, or you come back to all your windows, press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd> and use the power icon in the corner. That menu doesn't depend on Start.</li>
+     <li>Or save your work, press <kbd>Win</kbd> <kbd>R</kbd> and run <code>shutdown /r /t 0</code>. It restarts at once.</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>Check that it really restarted</h3>
+    <ol class="steps">
+     <li>Open Task Manager with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd>.</li>
+     <li>Go to <b>Performance</b>, then <b>CPU</b>.</li>
+     <li>Look at <b>Up time</b>. After a real restart it shows minutes. If it still shows days, Windows never restarted.</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="why">
+ <div class="wrap">
+  <h2>What we know, and what we don't</h2>
+  <div class="cols">
+   <div>
+    <h3>Seen on the example PC</h3>
+    <ul class="marks yes">
+     <li>Start and Search run in their own processes, <code>StartMenuExperienceHost</code> and <code>SearchHost</code>. Desktop shortcuts are opened by File Explorer instead, which is why those kept working.</li>
+     <li>Both processes had run without a break for 21 days while the PC slept 59 times.</li>
+     <li>Opening the same apps through Explorer without admin rights worked, so the apps and Windows' launch path were fine.</li>
+     <li>Ending just those two processes fixed Search straight away.</li>
+     <li>A restart chosen from the broken Start menu was logged as requested, but Windows never went down.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Ruled out there</h3>
+    <ul class="marks no">
+     <li>UAC settings: on, at the default level.</li>
+     <li>Shortcut file types: registered correctly.</li>
+     <li>App blocking policies (AppLocker, software restriction): none.</li>
+     <li>Compatibility flags forcing "run as administrator": none.</li>
+    </ul>
+    <p class="sub" style="margin-top:14px">What we can't say is exactly why a long-running Start process stops launching apps while Run as administrator still works. This is one PC's case and the fix that worked on it, not a proven root cause.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Tested on Windows 11, build 26200, December 2026. The checker runs in Windows PowerShell 5.1 without admin rights.</p>
+ </div>
+</footer>
+
+<script type="text/plain" id="src">
+& {
+# Start/Search launch checker
+# Symptom: apps won't open from Windows Search or Start unless you pick
+# "Run as administrator", while desktop shortcuts open normally.
+# Runs as a normal user. It only reads settings and the System event log,
+# and asks before restarting the Start and Search processes.
+
+function Show($state, $text) {
+  $c = @{ OK = 'Green'; WARN = 'Yellow'; INFO = 'Gray' }[$state]
+  Write-Host ('  [{0,-4}] ' -f $state) -ForegroundColor $c -NoNewline
+  Write-Host $text
+}
+function Age($t) {
+  if (-not $t) { return 'an unknown time' }
+  $s = (Get-Date) - $t
+  if ($s.TotalDays -ge 1) { return ('{0} days' -f [int][math]::Floor($s.TotalDays)) }
+  if ($s.TotalHours -ge 1) { return ('{0} hours' -f [int][math]::Floor($s.TotalHours)) }
+  return ('{0} minutes' -f [int][math]::Ceiling($s.TotalMinutes))
+}
+
+Write-Host ''
+Write-Host 'Start/Search launch checker' -ForegroundColor Cyan
+Write-Host ''
+$score = 0
+
+# 1. When did Windows really last start?
+$boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+if (((Get-Date) - $boot).TotalDays -gt 3) {
+  $score++
+  Show WARN ("Windows last started $(Age $boot) ago ($boot). Sleep and closing the lid don't count.")
+} else {
+  Show OK ("Windows started $(Age $boot) ago.")
+}
+
+# 2. How long have the Start and Search processes been running?
+$hostProcs = @(Get-Process StartMenuExperienceHost, SearchHost -ErrorAction SilentlyContinue)
+$oldest = $hostProcs | ForEach-Object { $_.StartTime } | Sort-Object | Select-Object -First 1
+$hostsFresh = $oldest -and (((Get-Date) - $oldest).TotalHours -lt 1)
+if (-not $oldest) {
+  Show INFO 'Start and Search processes are not running right now.'
+} elseif (((Get-Date) - $oldest).TotalDays -gt 3) {
+  $score++
+  Show WARN ("Start and Search have been running for $(Age $oldest) without a fresh start.")
+} else {
+  Show OK ("Start and Search started $(Age $oldest) ago.")
+}
+
+# 3. App updates stuck because their files are in use (error 0x80073D02)
+$stuck = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WindowsUpdateClient'; Id = 20; StartTime = $boot } -ErrorAction SilentlyContinue |
+  Where-Object { $_.Message -match '0x80073D02' })
+if ($stuck.Count -gt 0) {
+  Show INFO ("$($stuck.Count) app update(s) failed since then because the app was in use. They finish after a restart.")
+}
+
+# 4. Restarts that were requested but never happened
+$requests = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'User32'; Id = 1074; StartTime = $boot } -ErrorAction SilentlyContinue |
+  Where-Object { ("$($_.Properties[4].Value)" -match 'restart') -or ($_.Message -match 'restart of computer') })
+if ($requests.Count -gt 0) {
+  $score += 2
+  $last = $requests[0]
+  $who = Split-Path -Leaf ("$($last.Properties[0].Value)" -replace ' \(.*\)$', '')
+  Show WARN ("A restart was requested $($requests.Count) time(s) since then (last at $($last.TimeCreated), by $who), but Windows never restarted.")
+} else {
+  Show OK 'No unfinished restart requests since the last start.'
+}
+
+# 5. Sleep instead of restart
+$sleeps = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 42; StartTime = $boot } -ErrorAction SilentlyContinue).Count
+if ($sleeps -gt 0) { Show INFO ("The PC has gone to sleep $sleeps time(s) since Windows last started.") }
+
+# 6. Work waiting for a restart
+$pending = @()
+if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { $pending += 'Windows components' }
+if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired') { $pending += 'Windows Update' }
+if (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue) { $pending += 'files waiting to be replaced' }
+if ($pending.Count -gt 0) {
+  Show INFO ('Waiting for a restart: ' + ($pending -join ', ') + '.')
+} else {
+  Show OK 'Nothing is waiting for a restart.'
+}
+
+# 7. Settings that cause a different version of this problem
+$sys = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -ErrorAction SilentlyContinue
+if ($sys -and $sys.EnableLUA -eq 0) {
+  Show WARN 'UAC is switched off. Store apps refuse to start like this; a stale Start menu is not your main problem.'
+} else {
+  Show OK 'UAC is on.'
+}
+$hiber = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -ErrorAction SilentlyContinue).HiberbootEnabled
+if ($hiber -eq 1) { Show INFO 'Fast Startup is on, so "Shut down" resumes the old session. Use "Restart" for a clean start.' }
+
+# Verdict
+Write-Host ''
+if ($score -ge 1 -and $hostsFresh) {
+  Write-Host 'Verdict: Start and Search were restarted recently, but Windows itself still needs a real restart.' -ForegroundColor Yellow
+} elseif ($score -ge 3) {
+  Write-Host 'Verdict: strong match. Start and Search are most likely stale.' -ForegroundColor Yellow
+} elseif ($score -ge 1) {
+  Write-Host 'Verdict: partial match. Restarting Start and Search is still safe to try.' -ForegroundColor Yellow
+} else {
+  Write-Host 'Verdict: no sign of this problem. The cause is probably something else.' -ForegroundColor Green
+}
+Write-Host ''
+
+# Fix: restart only the two processes. Windows reopens them by itself.
+$answer = 'skip'
+try { $answer = Read-Host 'Restart the Start and Search processes now? Nothing else is closed. (Y/n)' } catch { }
+if ($answer -eq '' -or $answer -match '^[yY]') {
+  Stop-Process -Name StartMenuExperienceHost, SearchHost -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 3
+  $fresh = @(Get-Process StartMenuExperienceHost, SearchHost -ErrorAction SilentlyContinue | Where-Object { ((Get-Date) - $_.StartTime).TotalMinutes -lt 1 })
+  if ($fresh.Count -gt 0) { Show OK 'Start and Search restarted. Try opening an app from Search now.' }
+  else { Show INFO 'They will reopen the next time you press Start. Try opening an app from Search.' }
+} else {
+  Show INFO 'Skipped. Nothing was changed.'
+}
+
+Write-Host ''
+Write-Host 'Then do one real restart: Start > Power > Restart (not Shut down).'
+Write-Host 'If the PC doesn''t actually restart, save your work, press Win+R and run:  shutdown /r /t 0'
+Write-Host ''
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+$('script').textContent = $('src').textContent.replace(/^\s*\n/, '');
+
+async function copyText(text, btn, label) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove();
+  }
+  if (!ok) {
+    const pre = $(btn.dataset.copy), r = document.createRange();
+    r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  btn.textContent = ok ? 'Copied' : 'Selected: press Ctrl+C';
+  btn.classList.toggle('done', ok);
+  setTimeout(() => { btn.textContent = label; btn.classList.remove('done'); }, 2200);
+}
+for (const b of document.querySelectorAll('[data-copy]')) {
+  const label = b.textContent;
+  b.addEventListener('click', () => copyText($(b.dataset.copy).textContent, b, label));
+}
+
+const t = s => new Date(s).getTime();
+const boot = t('2026-11-11T12:26'), reqT = t('2026-12-03T00:43'), fixT = t('2026-12-03T01:27'), endT = t('2026-12-03T08:00');
+const sleeps = '11-11T23:08 11-12T02:08 11-12T04:32 11-12T07:32 11-12T11:39 11-12T12:22 11-12T15:30 11-12T21:29 11-13T02:38 11-13T05:38 11-13T14:08 11-13T14:34 11-13T15:31 11-13T18:13 11-13T18:38 11-13T21:38 11-14T07:59 11-14T10:59 11-15T04:11 11-15T15:09 11-15T23:11 11-16T05:05 11-16T08:05 11-17T02:53 11-17T06:34 11-17T09:34 11-17T22:07 11-18T04:22 11-18T13:25 11-19T04:00 11-19T07:01 11-20T00:04 11-20T03:04 11-20T12:43 11-20T21:25 11-21T03:04 11-21T04:17 11-21T07:17 11-21T16:33 11-21T18:17 11-22T21:02 11-23T01:47 11-23T21:11 11-24T01:41 11-24T10:34 11-27T00:37 11-27T03:37 11-28T06:53 11-29T04:57 11-30T01:50 11-30T12:44 11-30T16:10 11-30T17:31 11-30T22:05 12-01T03:27 12-01T10:16 12-02T05:31 12-02T12:36 12-02T21:22'.split(' ').map(s => t('2026-' + s));
+const upd = [['11-12',2],['11-13',5],['11-14',4],['11-15',7],['11-16',6],['11-17',9],['11-18',6],['11-19',5],['11-20',6],['11-21',13],['11-22',4],['11-23',4],['11-24',6],['11-28',6],['11-29',4],['11-30',12],['12-01',7],['12-02',12],['12-03',2]];
+const updTotal = upd.reduce((a, d) => a + d[1], 0);
+const ticks = ['11-11','11-15','11-19','11-23','11-27','12-01'];
+const mon = {'11':'Nov','12':'Dec'};
+
+const svg = $('plate');
+const draw = () => {
+  const W = svg.clientWidth, H = svg.clientHeight, L = 2, R = 4;
+  if (!W || !H) return;
+  const narrow = W < 520;
+  const x = v => L + (v - boot) / (endT - boot) * (W - L - R);
+  const y1 = 26, h1 = 38, y2 = y1 + h1 + 46, h2 = 18, y3 = y2 + h2 + 46, axisY = H - 22, h3 = axisY - y3 - 6;
+  const maxU = Math.max(...upd.map(d => d[1]));
+  const dayW = Math.max(2, (W - L - R) / ((endT - boot) / 864e5) - (narrow ? 1 : 3));
+  let s = '';
+  s += `<text class="t" x="${L}" y="${y1 - 9}">${narrow ? 'Windows: 21 days, 59 sleeps' : 'Windows itself: 21 days without a restart, 59 sleeps'}</text>`;
+  s += `<rect x="${x(boot)}" y="${y1}" width="${x(endT) - x(boot)}" height="${h1}" rx="3" fill="var(--bar)"/>`;
+  s += sleeps.map(v => `<rect x="${x(v) - 1}" y="${y1 + h1 * 0.35}" width="2" height="${h1 * 0.65}" fill="var(--bg)"/>`).join('');
+  s += `<text class="t" x="${L}" y="${y2 - 9}">${narrow ? 'Start and Search processes' : 'Start and Search processes: no fresh start until the fix'}</text>`;
+  s += `<rect x="${x(boot)}" y="${y2}" width="${x(fixT) - x(boot)}" height="${h2}" rx="3" fill="var(--bar)"/>`;
+  s += `<rect class="fixbar" x="${x(fixT)}" y="${y2 - 4}" width="${Math.max(6, x(endT) - x(fixT))}" height="${h2 + 8}" rx="2" fill="var(--sky)"/>`;
+  s += `<text class="t" x="${L}" y="${y3 - 9}">${narrow ? 'Blocked app updates: ' + updTotal : 'App updates blocked because their files were in use: ' + updTotal}</text>`;
+  s += upd.map(([d, n]) => { const cx = x(t('2026-' + d + 'T12:00')), bh = Math.max(2, n / maxU * h3); return `<rect x="${cx - dayW / 2}" y="${y3 + h3 - bh}" width="${dayW}" height="${bh}" fill="#6f8fb0"/>`; }).join('');
+  s += `<line x1="${x(reqT)}" x2="${x(reqT)}" y1="${y1 - 4}" y2="${axisY}" stroke="var(--pink)" stroke-width="3"/>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${axisY}" y2="${axisY}" stroke="var(--edge)"/>`;
+  s += ticks.filter((d, i) => !narrow || i % 2 === 0).map(d => { const [m, dd] = d.split('-'); const tx = x(t('2026-' + d + 'T00:00')); return `<line x1="${tx}" x2="${tx}" y1="${axisY}" y2="${axisY + 5}" stroke="var(--soft)"/><text x="${tx}" y="${axisY + 19}" text-anchor="${tx < 20 ? 'start' : 'middle'}">${+dd} ${mon[m]}</text>`; }).join('');
+  s += `<text x="${W - R}" y="${axisY + 19}" text-anchor="end" style="fill:var(--pink);font-weight:600">3 Dec</text>`;
+  svg.innerHTML = s;
+};
+const plateObserver = new ResizeObserver(draw);
+plateObserver.observe(svg);
+}
+</script>
+</body>
+</html>
