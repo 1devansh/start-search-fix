@@ -16,7 +16,7 @@ Don't open these tools from Search, since Search is the broken part.
 Stop-Process -Name StartMenuExperienceHost, SearchHost -Force
 ```
 
-Then restart Windows for real: **Start → Power → Restart**, not Shut down. With Fast Startup on, Shut down resumes the old session. If Restart doesn't happen, use `Ctrl+Alt+Del` → power icon → Restart, or run `shutdown /r /t 0`. To confirm it worked, open **Task Manager → Performance → CPU** and check that **Up time** shows minutes.
+Then restart Windows for real: **Start → Power → Restart**, not Shut down. With Fast Startup on, Shut down does not fully restart Windows, and Task Manager's Up time keeps counting. If Restart doesn't happen, use `Ctrl+Alt+Del` → power icon → Restart, or run `shutdown /r /t 0`. To confirm it worked, open **Task Manager → Performance → CPU** and check that **Up time** shows minutes.
 
 ## Checker script
 
@@ -49,3 +49,5 @@ Open an issue and say so: [it worked](https://github.com/1devansh/start-search-f
 ## License
 
 [MIT](LICENSE). Free to use, share and change.
+
+If this saved you a reinstall, you can [buy me a coffee](https://buymeacoffee.com/1devanshbuilds). It stays free either way.

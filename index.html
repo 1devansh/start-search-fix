@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search Won't Open Apps</title>
-<meta name="description" content="Windows 11 apps won't open from Search or the Start menu unless you run them as administrator, but desktop shortcuts work? Restart the Start and Search processes in 30 seconds, no download needed. Free checker script included.">
+<meta name="description" content="Windows 11 apps won't open from Search or the Start menu unless you run them as administrator, but desktop shortcuts work? End two tasks in Task Manager and it's fixed in 30 seconds. Free, nothing to install, open-source checker script included.">
 <meta property="og:title" content="Apps won't open from Windows Search unless you run them as admin">
-<meta property="og:description" content="A 30-second fix, a free open-source checker script, and how to make sure Windows really restarted.">
+<meta property="og:description" content="A 30-second fix in Task Manager, a free open-source checker script, and how to make sure Windows really restarted.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://1devansh.github.io/start-search-fix/">
 <meta property="og:image" content="https://1devansh.github.io/start-search-fix/og.png">
@@ -14,280 +14,567 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://1devansh.github.io/start-search-fix/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a2540'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%238fd3ff' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%23ff5c8a' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23456f3a'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23e5e1d8' stroke-width='3'/%3E%3Cpath d='M19 19l6 6' stroke='%23e5e1d8' stroke-width='3.5' stroke-linecap='square'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-/* VOICE work: a calm fix-it guide, finding first, then the steps
-   IDEA an atlas plate of one PC's life: three strips on one time axis
-   PICTURE 21 days of one Windows session, sleeps, blocked updates, the restart that never came
-   COLOUR deep sea ground, white ink, sky for healthy and fixed, signal pink for the failure
-   TYPE Hanken Grotesk 300 large titles + Hanken Grotesk text
-   LAYOUT title and finding across the top, the plate full width beneath; then fixes in columns, stacked on a phone */
-:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3054;--edge:rgba(255,255,255,.14);--ink:#fff;--soft:#b9cadc;--sky:#8fd3ff;--pink:#ff5c8a;--bar:#3a5a7d}
+/* Direction: "The product performs" (tasteskill, seed 1669268564).
+   Idea: the Windows parts this bug lives in (the Search flyout, Task Manager, the Up time counter)
+   are rebuilt at true size and actually work on the page. Live thing: type your own Up time. */
+:root{
+  --bg:#e5e1d8;--surface:#dad5ca;--surface-2:#cec8bb;--ink:#2a1d17;--muted:#5a4b42;
+  --accent:#456f3a;--accent-ink:#fff;--accent-press:#3a5e31;--deep:#2a1d17;--deep-ink:#efe9de;--deep-muted:#b8a99c;
+  --m:32px;
+  --step-small:clamp(.8125rem,.79rem + .1vw,.875rem);
+  --step-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
+  --step-lead:clamp(1.25rem,1.1rem + .7vw,1.625rem);
+  --step-head:clamp(2rem,1.3rem + 3.2vw,4rem);
+  --step-display:clamp(3.25rem,5.2vw,5rem);
+  --face:"Switzer","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --win:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotesk",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;max-width:20ch;text-wrap:balance}
-h2{font-weight:300;font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
-h3,h2.h3{font-size:19px;font-weight:600;line-height:1.3;letter-spacing:0;margin:0 0 8px}
-p{margin:0 0 12px;max-width:68ch}
-a{color:var(--sky)}
-.lede{font-size:19px;color:var(--soft);max-width:62ch}
-.lede b{color:var(--ink);font-weight:600}
-nav.scroll{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:22px;font-size:15px}
-nav a{text-decoration:none;border-bottom:1px solid var(--edge);padding:6px 0}
-nav a:hover{border-color:var(--sky)}
-.plate{margin-top:30px;border-top:1px solid var(--edge);padding-top:18px}
-.fig{position:relative;min-height:300px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:14px "Hanken Grotesk",system-ui,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-svg text.t{fill:var(--ink);font-weight:600}
-.key{display:flex;flex-wrap:wrap;gap:8px 26px;margin:14px 0 0;padding:0;list-style:none;font-size:15px;color:var(--soft)}
-.key li{display:flex;align-items:center;gap:9px}
-.sw{width:18px;height:10px;flex:none;border-radius:2px}
-.note{font-size:14px;color:var(--soft);margin-top:10px}
-.alt{background:var(--panel)}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
-.cols3{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,3vw,44px);align-items:start}
-ul.marks,ol.steps{margin:0;padding:0;list-style:none}
-ul.marks li{padding:10px 0 10px 30px;border-top:1px solid var(--edge);position:relative}
-ul.marks li::before{position:absolute;left:2px;top:9px;font-weight:700}
-.yes li::before{content:"✓";color:var(--sky)}
-.no li::before{content:"✕";color:var(--pink)}
-ol.steps{counter-reset:s}
-ol.steps li{counter-increment:s;padding:10px 0 10px 40px;border-top:1px solid var(--edge);position:relative}
-ol.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;background:var(--sky);color:var(--bg);font-weight:700;font-size:14px;display:grid;place-items:center}
-kbd{font:600 14px/1 "Hanken Grotesk",system-ui,sans-serif;border:1px solid var(--edge);border-bottom-width:2px;border-radius:5px;padding:3px 6px;white-space:nowrap;background:rgba(255,255,255,.05)}
-code{font:14px/1.5 Consolas,"Cascadia Mono",ui-monospace,monospace;overflow-wrap:anywhere;color:var(--sky)}
-.card{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:clamp(18px,2.4vw,26px)}
-.alt .card{background:rgba(10,37,64,.55)}
-.codebox{border:1px solid var(--edge);border-radius:10px;overflow:hidden;background:#061a2f}
-.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--edge);font-size:14px;color:var(--soft)}
-pre{margin:0;padding:14px 16px;overflow:auto;font:13.5px/1.5 Consolas,"Cascadia Mono",ui-monospace,monospace;color:#dbe7f3;tab-size:2}
-pre.tall{max-height:420px}
-.btn{font:600 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--sky);color:var(--bg);cursor:pointer}
-.btn:hover{background:#b5e3ff}
-.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.btn.done{background:var(--ink)}
-a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--soft)}
-.btn.ghost:hover{background:rgba(255,255,255,.08)}
-.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
-footer h2{color:var(--ink)}
-footer p{color:var(--soft)}
-.out .w{color:#ffd166}.out .o{color:#7ee0a1}.out .i{color:#9fb3c8}
-.sub{color:var(--soft);font-size:15px}
-.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--pink)}
-footer{border-top:1px solid var(--edge)}
-@media(max-width:820px){.cols,.cols3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.lede{font-size:17px}.fig{min-height:280px}}
-@media(prefers-reduced-motion:no-preference){.fixbar{animation:grow 1.2s ease-out .3s both}@keyframes grow{from{opacity:0}to{opacity:1}}}
+html{scroll-behavior:smooth;scroll-padding-top:24px;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--step-body)/1.5 var(--face);letter-spacing:-.005em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;letter-spacing:-.04em;line-height:.95;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+code,pre{font-family:"Cascadia Mono",Consolas,ui-monospace,monospace}
+kbd{font:500 .92em var(--face);background:var(--surface-2);padding:.1em .45em;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:52px;padding:0 26px;border:0;border-radius:0;background:var(--accent);color:var(--accent-ink);font:500 var(--step-body) var(--face);text-decoration:none;cursor:pointer;transition:transform .15s var(--ease),background-color .15s}
+.btn:hover{background:var(--accent-press)}
+.btn:active{transform:scale(.97)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.ink:hover{background:#000}
+.btn.done{background:var(--ink);color:var(--bg)}
+.wrap{padding-inline:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+.soft{color:var(--muted)}
+.small{font-size:var(--step-small)}
+
+/* nav + hero */
+.hero{position:relative;min-height:max(100svh,760px);overflow:hidden}
+.nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:12px 24px;flex-wrap:wrap;padding:28px var(--m) 0;font-size:var(--step-small)}
+.mark{font-weight:600;text-decoration:none;letter-spacing:-.02em;font-size:var(--step-body)}
+.nav ul{display:flex;gap:6px 28px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.nav ul a{text-decoration:none}
+.nav ul a:hover{text-decoration:underline}
+.hero-copy{position:relative;z-index:2;padding:clamp(72px,10vh,150px) var(--m) 0;max-width:calc(50% + var(--m))}
+.hero h1{font-size:var(--step-display);max-width:10.5em}
+.hero .lede{font-size:var(--step-body);max-width:min(40ch,calc((100vw - 2*var(--m) + 24px)*4/12 - 24px));margin-top:32px}
+.hero .act{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:28px;max-width:min(40ch,calc((100vw - 2*var(--m) + 24px)*4/12 - 24px))}
+.stage{position:absolute;left:calc(var(--m) + (100% - 2*var(--m) + 24px) * 4/12);right:0;top:42%;bottom:0;background:var(--accent);clip-path:polygon(clamp(64px,8vw,140px) 0,100% 0,100% 100%,0 100%,0 clamp(64px,8vw,140px))}
+.stage-in{position:absolute;left:56px;top:56px}
+
+/* Windows search flyout fragment */
+.ws{width:620px;font:14px/1.4 var(--win);color:#1a1a1a;background:#f3f3f3;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.28);overflow:hidden;letter-spacing:0} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ws-box{display:flex;align-items:center;gap:10px;margin:14px 14px 10px;height:40px;padding:0 14px;background:#fff;border:1px solid rgba(0,0,0,.08);border-bottom:2px solid #005fb8;border-radius:20px} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ws-box svg{flex:none}
+.ws-caret{display:inline-block;width:1px;height:18px;background:#1a1a1a;margin-left:1px;vertical-align:-3px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ws-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 14px}
+.ws-col{background:#fbfbfb;border:1px solid rgba(0,0,0,.06);border-radius:6px;padding:10px 6px} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ws-h{font-weight:600;font-size:13px;padding:2px 8px 6px}
+.ws-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:4px}
+.ws-row.on{background:#e6e6e6}
+.ws-row small{display:block;color:#5f5f5f;font-size:12px}
+.ws-detail{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:14px}
+.ws-detail b{font-size:18px;font-weight:600;margin-top:8px}
+.ws-detail .t{color:#5f5f5f;font-size:13px}
+.ws-acts{align-self:stretch;margin:12px 0 0;padding:8px 0 0;border-top:1px solid rgba(0,0,0,.08);list-style:none;text-align:left} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ws-acts button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:4px;cursor:pointer;font:14px var(--win)}
+.ws-acts button:hover{background:#eaeaea}
+.ws-acts button:focus-visible{outline:2px solid #005fb8;outline-offset:-2px}
+.ws-acts button:active{background:#dedede}
+.ws-status{min-height:40px;margin:0 14px 14px;padding:9px 12px;border-radius:6px;font-size:13px;background:#fbfbfb;border:1px solid rgba(0,0,0,.06);color:#5f5f5f} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ws-status.bad{background:#fde7e9;border-color:#f3c4c8;color:#7a1c24}
+.ws-status.good{background:#dff6dd;border-color:#bde5b8;color:#0e5c12}
+
+/* intro */
+section{position:relative}
+.intro{padding-block:clamp(96px,12vw,176px) 0}
+.intro .lead{font-size:var(--step-lead);line-height:1.32;max-width:46ch}
+.intro .lead strong{font-weight:500}
+.cols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px;margin-top:72px;font-size:var(--step-body);line-height:1.5;color:var(--ink)}
+.cols4 h2{display:inline;font:600 var(--step-body)/1.5 var(--face);letter-spacing:-.005em;color:var(--ink)}
+
+/* how it works: slider */
+.how{margin-top:clamp(120px,14vw,200px);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;min-height:88svh;position:relative}
+.how-l{background:var(--surface);padding:72px var(--m)}
+.how-r{background:var(--deep);display:flex;align-items:center;justify-content:center;padding:72px 24px;overflow:hidden}
+.how h2{font-size:var(--step-head);max-width:8.5em;min-height:1.9em}
+.how-note{max-width:34ch;margin-top:32px;line-height:1.5}
+.fade{transition:opacity .2s}
+.fade.out{opacity:0}
+.track{grid-column:1/-1;position:relative;background:var(--surface-2);padding:24px var(--m) 28px}
+.track input{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:transparent;margin:0;cursor:pointer}
+.rail{position:absolute;left:var(--m);right:var(--m);top:36px;height:8px;background:var(--bg);pointer-events:none}
+.rail i{display:block;height:100%;width:var(--p,0%);background:var(--ink);transition:width .2s var(--ease)}
+.track{--p:0%}
+.track input{position:relative}
+.track input::-webkit-slider-runnable-track{height:8px;background:transparent}
+.track input::-moz-range-track{height:8px;background:transparent}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;background:var(--accent);border:0;border-radius:0}
+.track input::-moz-range-thumb{width:32px;height:32px;background:var(--accent);border:0;border-radius:0}
+.track ol{display:grid;grid-template-columns:repeat(4,1fr);margin:10px 0 0;padding:0;list-style:none;font-size:var(--step-body);color:var(--muted)}
+.track li:nth-child(2){text-align:center;transform:translateX(-17%)}
+.track li:nth-child(3){text-align:center;transform:translateX(17%)}
+.track li:last-child{text-align:right}
+.track li.on{color:var(--ink);font-weight:500}
+.track li button{all:unset;cursor:pointer}
+.track li button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* Task Manager fragment */
+.tm{width:440px;font:13px/1.35 var(--win);color:#1a1a1a;background:#f9f9f9;border:1px solid rgba(255,255,255,.12);border-radius:8px;box-shadow:0 18px 44px rgba(0,0,0,.35);overflow:hidden;letter-spacing:0} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.tm-top{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;background:#f3f3f3;font-size:12px}
+.tm-top i{width:14px;height:14px;background:#2b88d8;display:inline-block}
+.tm-title{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px;font-size:15px;font-weight:600}
+.tm-title span{font-size:12px;font-weight:400;color:#5f5f5f}
+.tm table{width:100%;border-collapse:collapse}
+.tm th{font-weight:400;color:#5f5f5f;text-align:right;padding:6px 10px;border-bottom:1px solid #e5e5e5;font-size:12px} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.tm th:first-child,.tm td:first-child{text-align:left}
+.tm td{padding:6px 10px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tm .grp td{font-weight:600;padding-top:10px;color:#1a1a1a}
+.tm .pi{display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:2px}
+.tm tr.sel td{background:#cce4f7}
+.tm tr.new td{background:#dff6dd;transition:background-color 1.2s}
+.tm .wrapm{position:relative}
+.tm-menu{position:absolute;left:150px;width:200px;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.18);padding:4px;font-size:13px} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.tm-menu div{padding:6px 10px;border-radius:4px}
+.tm-menu .hot{background:#e8e8e8;font-weight:600}
+.tm-menu .sep{height:1px;background:#e5e5e5;margin:4px 0}  /* taste-skill-ignore: Windows UI fragment, data-ui */
+
+/* checker plate */
+.plate{margin-top:clamp(120px,14vw,200px);display:grid;grid-template-columns:minmax(0,1fr) 400px minmax(0,1fr);column-gap:clamp(24px,4vw,64px);position:relative}
+.notes-m{display:none}
+.notes-l,.notes-r{position:relative}
+.plate-l{grid-column:1;position:relative;text-align:right}
+.plate-r{grid-column:3;position:relative}
+.plate h2{font-size:var(--step-head);line-height:.95}
+.plate .intro-s{margin-top:16px;font-size:var(--step-body);color:var(--muted);max-width:30ch;margin-left:auto}
+.note{position:absolute;width:24ch;max-width:100%;font-size:var(--step-body);line-height:1.45;color:var(--muted);cursor:default;transition:color .15s}
+.plate-l .note{right:0}
+.note b{display:block;font-size:var(--step-body);font-weight:500;color:var(--ink);margin-bottom:2px}
+.note:hover,.note:focus{color:var(--ink);outline:none}
+.note:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.ps{grid-column:2;justify-self:center;width:400px;height:700px;display:flex;flex-direction:column;background:#0c0c0c;color:#cccccc;border:1px solid #2a2a2a;border-radius:8px;overflow:hidden;box-shadow:0 18px 40px rgba(42,29,23,.25)} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ps-tab{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;background:#202020;font:12px var(--win);color:#e6e6e6}
+.ps-tab span{background:#0c0c0c;padding:8px 12px;border-radius:6px 6px 0 0;margin-top:6px}
+.ps pre{flex:1;margin:0;padding:14px 14px 0;font-size:12.5px;line-height:1.5;white-space:pre-wrap;overflow:hidden}
+.ps .l{display:block;transition:opacity .2s}
+.ps.dim .l{opacity:.3}
+.ps.dim .l.lit{opacity:1}
+.w{color:#f9f1a5}.o{color:#16c60c}.i{color:#9a9a9a}.c{color:#61d6d6}.y{color:#f9f1a5}
+.plate-foot{grid-column:1/-1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;margin-top:56px}
+.plate-foot .run{grid-column:1/7}
+.plate-foot .one{grid-column:7/13}
+.plate-foot h3{font-size:var(--step-body);letter-spacing:-.01em;line-height:1.3;font-weight:600;margin-bottom:10px}
+.run ol{margin:0 0 22px;padding-left:1.3em}
+.run li{margin:4px 0}
+.acts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.codeline{display:flex;align-items:stretch;background:var(--surface);margin-top:4px}
+.codeline code{flex:1;padding:14px 16px;font-size:var(--step-small);overflow-wrap:anywhere;align-self:center}
+.codeline .btn{min-height:48px;padding:0 18px;font-size:var(--step-small)}
+details{margin-top:28px;grid-column:1/13}
+summary{cursor:pointer;font-weight:500;padding:12px 0;width:max-content;max-width:100%}
+summary:hover{text-decoration:underline}
+.full{margin:8px 0 0;padding:20px;background:var(--deep);color:#e6ddd2;font-size:var(--step-small);line-height:1.5;max-height:520px;overflow:auto}
+
+/* showcase: up time */
+.show{margin-top:clamp(120px,14vw,200px);height:92svh;min-height:640px;background:var(--deep);color:var(--deep-ink);overflow:hidden;transition:background-color .45s var(--ease)}
+.show.fresh{background:var(--accent)}
+.show-copy{position:relative;z-index:2;padding:56px var(--m) 0;max-width:620px}
+.show h2{font-size:var(--step-head);line-height:1}
+.show h2 .wd{display:inline-block}
+.show p{margin-top:20px;max-width:40ch;color:var(--deep-ink)}
+.show p a{color:var(--deep-ink)}
+.show .verdict{font-weight:500}
+.ut{position:absolute;right:-12%;bottom:-18%;font-size:clamp(18px,min(4.4vh,2.6vw),46px);width:22em;background:#f9f9f9;color:#1a1a1a;font-family:var(--win);border-radius:.35em;padding:1em 1.2em;box-shadow:0 .6em 2em rgba(0,0,0,.3);letter-spacing:0} /* taste-skill-ignore: Windows UI fragment, data-ui */
+.ut-row{display:grid;grid-template-columns:auto 1fr;gap:1.2em;align-items:end}
+.ut label{display:block;font-size:max(13px,.5em);color:#5f5f5f}
+.ut input{font:600 2.4em/1.1 var(--win);width:6.1em;border:0;border-bottom:.06em solid #c8c8c8;background:transparent;color:#1a1a1a;padding:0;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ut input:focus{outline:none;border-bottom-color:#005fb8}
+.ut .hint{font-size:max(13px,.42em);color:#5f5f5f;margin-top:.5em}
+.ut svg{width:100%;height:4.4em;display:block}
+.ut .stats{display:grid;grid-template-columns:repeat(3,auto);gap:.2em 1.6em;justify-content:start;margin-top:.9em;font-size:max(13px,.5em);color:#5f5f5f}
+.ut .stats b{display:block;color:#1a1a1a;font-size:max(17px,.75em);font-weight:600}
+.ut-g{font-size:max(13px,.42em);color:#5f5f5f;margin-bottom:.3em;display:flex;justify-content:space-between}
+
+/* proof tiles */
+.proof{margin-top:clamp(120px,14vw,200px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--surface);aspect-ratio:3/2;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .n{font-size:var(--step-head);font-weight:600;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums}
+.tile p{font-size:var(--step-body);color:var(--ink);max-width:22ch;line-height:1.35}
+.tile.head{grid-column:span 2;aspect-ratio:auto;background:var(--accent);color:var(--accent-ink)}
+.tile.head h2{font-size:var(--step-head)}
+.tile.head p{color:var(--accent-ink);max-width:36ch;font-size:var(--step-body)}
+.tile.wide{grid-column:1/-1;aspect-ratio:auto;padding:28px 24px 20px}
+.tile.wide h3{font-size:var(--step-body);letter-spacing:-.01em;line-height:1.3}
+.tl{position:relative;height:260px;margin-top:18px}
+.tl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tl text{font:500 var(--step-small) var(--face);fill:var(--muted)}
+.tl text.k{fill:var(--ink);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0;padding:0;list-style:none;font-size:var(--step-small);color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:8px}
+.legend i{width:16px;height:10px;display:inline-block}
+
+/* faq index */
+.faq{margin-top:clamp(120px,14vw,200px)}
+.faq-col{grid-column:1/6}
+.faq-list{margin:0;padding:0;list-style:none}
+.faq h2{font:400 var(--step-body)/1.4 var(--face);letter-spacing:-.005em;color:var(--muted);margin-bottom:18px}
+.faq-list li+li{margin-top:18px}
+.q{all:unset;box-sizing:border-box;display:flex;gap:14px;align-items:baseline;cursor:pointer;font-size:var(--step-body);line-height:1.35;color:var(--muted);transition:color .15s}
+.q::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;transform:translateY(-2px);transition:background-color .15s}
+.q:hover,.q[aria-selected=true]{color:var(--ink)}
+.q[aria-selected=true]::before{background:var(--accent)}
+.q:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.a{display:none}
+.pane{grid-column:7/13;position:sticky;top:120px;align-self:start;font-size:var(--step-lead);line-height:1.3;max-width:30ch;min-height:340px;transition:opacity .15s}
+.pane.out{opacity:0}
+.pane p+p{margin-top:.7em}
+.pane code{font-size:.8em;background:var(--surface);padding:.1em .3em}
+html:not(.js) .a{display:block;margin:8px 0 0 22px;color:var(--ink);font-size:17px}
+html:not(.js) .pane{display:none}
+
+/* closing question */
+.ask{margin-top:clamp(120px,14vw,200px);height:100svh;min-height:600px;background:var(--deep);color:var(--deep-ink);display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:32px var(--m) 24px;overflow:hidden}
+.ask h2,.ask-2{font-size:clamp(4rem,11vw,10.5rem);font-weight:600;line-height:.9;letter-spacing:-.045em}
+.ask .mid{display:flex;flex-direction:column;align-items:center}
+.ask .two{display:grid;grid-template-columns:200px 120px 200px;align-items:center}
+.ask .or{font-size:var(--step-body);color:var(--deep-muted)}
+.ask .btn{min-height:56px}
+.ask .btn.alt{background:var(--deep-ink);color:var(--deep)}
+.ask .btn.alt:hover{background:#fff}
+.ask .then{margin-top:16px;font-size:var(--step-body);color:var(--deep-muted);max-width:52ch}
+
+/* footer line */
+footer{margin-top:30svh;display:grid;grid-template-columns:1fr auto 1fr;gap:12px 24px;align-items:baseline;padding:0 var(--m) 30px;font-size:var(--step-small);color:var(--muted)}
+footer nav{display:flex;gap:8px 24px;flex-wrap:wrap;justify-content:center}
+footer nav a{color:var(--ink);text-decoration:none}
+footer nav a:hover{text-decoration:underline}
+footer .r{text-align:right}
+
+/* entrances */
+.js [data-rise]>*{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js [data-rise].in>*{opacity:1;transform:none}
+.js [data-rise].in>*:nth-child(2){transition-delay:.08s}
+.js [data-rise].in>*:nth-child(3){transition-delay:.16s}
+.js [data-rise].in>*:nth-child(4){transition-delay:.24s}
+.js [data-rise].in>*:nth-child(5){transition-delay:.32s}
+.js [data-rise].in>*:nth-child(n+6){transition-delay:.4s}
+.js .stage{animation:shutter 1.1s var(--ease) .15s both}
+.js .stage .ws{animation:settle 1.1s var(--ease) .15s both}
+@keyframes shutter{from{clip-path:polygon(clamp(64px,8vw,140px) 100%,100% 100%,100% 100%,0 100%,0 100%)}}
+@keyframes settle{from{transform:scale(1.12);transform-origin:0 0}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js [data-rise]>*{opacity:1;transform:none;transition:none}
+  .js .stage,.js .stage .ws,.ws-caret{animation:none}
+  .show,.fade,.pane,.ps .l{transition:none}
+}
+
+/* tablet */
+@media (max-width:1100px){
+  .note{width:auto}
+}
+@media (max-width:980px){
+  .how{display:flex;flex-direction:column}
+  .how-r{order:1;min-height:46svh;padding:40px 16px}
+  .track{order:2}
+  .how-l{order:3;padding:24px var(--m) 56px}
+  .how h2{min-height:0}
+  .hero-copy{max-width:none}
+  .hero .lede,.hero .act{max-width:44ch}
+  .stage{left:0;top:auto;height:52%}
+  .hero{min-height:max(100svh,980px)}
+  .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plate{display:block}
+  .plate-l{text-align:left}
+  .plate .intro-s{margin-left:0}
+  .ps{margin:40px auto 0}
+  .notes-m{display:grid;grid-template-columns:1fr 1fr;gap:28px 24px;margin-top:40px}
+  .notes-l,.notes-r{display:none}
+  .note{position:static;width:auto}
+  .plate-foot,.plate-foot>*{display:block}
+  .plate-foot .one{margin-top:40px}
+  .faq .grid{display:block}
+  .pane{display:none}
+  .faq-list .a{margin:10px 0 0 22px;font-size:19px;line-height:1.4;max-width:40ch}
+  .faq-list li.open .a{display:block}
+  .faq-list .a p+p{margin-top:.6em}
+  .faq-list .a code{font-size:.8em;background:var(--surface);padding:.1em .3em}
+  .proof{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .tile.head{grid-column:1/-1}
+  .ut{right:auto;left:var(--m);bottom:-16%}
+}
+/* phone */
+@media (max-width:640px){
+  :root{--m:20px}
+  .nav ul{display:none}
+  .hero{min-height:auto;padding-bottom:0}
+  .hero-copy{padding-top:56px}
+  .hero h1{font-size:clamp(2.75rem,12vw,3.5rem)}
+  .hero .lede{font-size:16px}
+  .stage{position:relative;left:auto;top:auto;height:auto;margin-top:48px;padding:40px 16px 0;clip-path:polygon(72px 0,100% 0,100% 100%,0 100%,0 72px)}
+  .stage-in{position:static}
+  .ws{width:100%;border-radius:8px 8px 0 0}
+  .ws-body{grid-template-columns:minmax(0,1fr)}
+  .ws-col:first-child{display:none}
+  .how-r{justify-content:flex-start}
+  .track input::-webkit-slider-thumb{width:40px;height:40px;margin-top:-16px}
+  .track ol{grid-template-columns:1fr 1fr;gap:4px 16px;font-size:15px}
+  .track li,.track li:nth-child(n){text-align:left;transform:none}
+  .how h2{font-size:var(--step-head)}
+  .ps{width:100%;max-width:400px;height:auto;min-height:560px}
+  .notes-m{grid-template-columns:1fr}
+  .show{height:86svh}
+  .show h2{font-size:var(--step-head)}
+  .show p{font-size:16px}
+  .ut{font-size:20px;left:var(--m);right:auto;bottom:-14%;width:30em}
+  .ut-row{gap:.8em}
+  .cols4{grid-template-columns:minmax(0,1fr);gap:32px;overflow-wrap:anywhere}
+  .tile{padding:16px}
+  .tl{height:300px}
+  .ask{padding-top:32px}
+  .ask h2,.ask-2{font-size:18vw}
+  .ask .two{grid-template-columns:1fr;width:72%;gap:12px;justify-items:stretch}
+  .ask .or{text-align:center}
+  footer{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:20svh;font-size:14px}
+  footer nav{justify-content:flex-start}
+  footer .r{text-align:left}
+}
 </style>
 </head>
 <body>
 
-<header class="band">
- <div class="wrap">
-  <h1>Apps won't open from Search unless you run them as admin</h1>
-  <p class="lede">If apps open fine from desktop shortcuts but not from the Start menu or Search, the two Windows processes behind Start and Search have probably been running too long. <b>Restarting those two processes fixes it in seconds, and nothing else closes.</b> A real restart of Windows finishes the job.</p>
-  <nav class="scroll" aria-label="Sections">
-   <a href="#match">Does this match?</a>
-   <a href="#fix">Quick fix</a>
-   <a href="#checker">Checker script</a>
-   <a href="#restart">Restart for real</a>
-   <a href="#why">What we know</a>
-   <a href="#feedback">Did it work?</a>
-  </nav>
-
-  <div class="plate">
-   <h2 class="h3">One example PC: 21 days without a real restart, then a restart that never happened</h2>
-   <div class="fig" id="fig"><svg id="plate" role="img" aria-label="Timeline from 11 November to 3 December 2026. Windows ran the whole time and went to sleep 59 times. Start and Search ran unbroken until they were restarted on 3 December. 120 app updates failed along the way because their files were in use. A restart requested from the Start menu on 3 December never took place."></svg></div>
-   <ul class="key">
-    <li><span class="sw" style="background:var(--bar)"></span>Running</li>
-    <li><span class="sw" style="background:var(--bg);outline:1px solid var(--soft)"></span>Notch: went to sleep (not a restart)</li>
-    <li><span class="sw" style="background:var(--pink)"></span>Restart chosen from Start, 3 Dec 00:43. It never happened.</li>
-    <li><span class="sw" style="background:var(--sky)"></span>Start and Search restarted, 3 Dec 01:27. Apps open again.</li>
-   </ul>
-   <p class="note">From the System event log of one Windows 11 PC, 11 Nov to 3 Dec 2026.</p>
+<header class="hero" id="top">
+ <nav class="nav" aria-label="Main">
+  <a class="mark" href="#top">Search fix</a>
+  <ul>
+   <li><a href="#fix">The fix</a></li>
+   <li><a href="#checker">Checker</a></li>
+   <li><a href="#restart">Restart</a></li>
+   <li><a href="#faq">Questions</a></li>
+   <li><a href="https://github.com/1devansh/start-search-fix">GitHub</a></li>
+  </ul>
+ </nav>
+ <div class="hero-copy" data-rise>
+  <h1>Search won't open your apps?</h1>
+  <p class="lede">If apps open from the desktop but only open from Start or Search as administrator, ending two tasks in Task Manager fixes it in 30 seconds. Nothing to install.</p>
+  <div class="act">
+   <a class="btn" href="#fix">Show me the fix</a>
+   <span class="small soft">Free and open source, with every line on GitHub.</span>
+  </div>
+ </div>
+ <div class="stage" aria-label="A working copy of the Windows Search panel. Choose Open or Run as administrator to see the problem.">
+  <div class="stage-in">
+   <div class="ws" data-ui>
+    <div class="ws-box">
+     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5" fill="none" stroke="#1a1a1a" stroke-width="1.4"/><path d="M10.2 10.2l4.3 4.3" stroke="#1a1a1a" stroke-width="1.4"/></svg>
+     <span>notepad<span class="ws-caret"></span></span>
+    </div>
+    <div class="ws-body">
+     <div class="ws-col">
+      <div class="ws-h">Best match</div>
+      <div class="ws-row on"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="2" width="20" height="24" rx="2" fill="#fff" stroke="#3c7fc2" stroke-width="1.5"/><path d="M8 9h12M8 13h12M8 17h8" stroke="#3c7fc2" stroke-width="1.5"/></svg><div>Notepad<small>App</small></div></div>
+      <div class="ws-h" style="margin-top:8px">Settings</div>
+      <div class="ws-row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="#5f5f5f" stroke-width="1.4"/><circle cx="10" cy="10" r="2.5" fill="#5f5f5f"/></svg><div>Default apps<small>Settings</small></div></div>
+      <div class="ws-row"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="#5f5f5f" stroke-width="1.4"/><path d="M12.5 12.5l5 5" stroke="#5f5f5f" stroke-width="1.4"/></svg><div>Searching Windows<small>Settings</small></div></div>
+     </div>
+     <div class="ws-col ws-detail">
+      <svg width="56" height="56" viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="2" width="20" height="24" rx="2" fill="#fff" stroke="#3c7fc2" stroke-width="1.2"/><path d="M8 9h12M8 13h12M8 17h8" stroke="#3c7fc2" stroke-width="1.2"/></svg>
+      <b>Notepad</b>
+      <span class="t">App</span>
+      <div class="ws-acts">
+       <button type="button" data-act="open"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3L5 11M3 6v7h7" fill="none" stroke="#1a1a1a" stroke-width="1.3"/></svg>Open</button>
+       <button type="button" data-act="admin"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.4-2.3 5.9-5.5 7-3.2-1.1-5.5-3.6-5.5-7v-4z" fill="none" stroke="#1a1a1a" stroke-width="1.3"/></svg>Run as administrator</button>
+       <button type="button" data-act="loc"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4h5l1.5 1.5h6.5v8h-13z" fill="none" stroke="#1a1a1a" stroke-width="1.3"/></svg>Open file location</button>
+       <button type="button" data-act="pin"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 1.5l5 5-2.5.8-3 3 .2 3.2L3 7.3l3.2.2 3-3z M5 11l-3.5 3.5" fill="none" stroke="#1a1a1a" stroke-width="1.3"/></svg>Pin to Start</button>
+      </div>
+     </div>
+    </div>
+    <div class="ws-status" id="ws-status" role="status" aria-live="polite">Try it: choose Open, then Run as administrator.</div>
+   </div>
   </div>
  </div>
 </header>
 
-<section class="band alt" id="match">
- <div class="wrap">
-  <h2>Does this match your PC?</h2>
-  <div class="cols">
-   <div>
-    <h3>Likely this problem</h3>
-    <ul class="marks yes">
-     <li>Clicking an app in Search or Start does nothing, or it starts and quietly closes.</li>
-     <li>Right-click, <b>Run as administrator</b>, and the same app opens.</li>
-     <li>Desktop shortcuts and File Explorer open apps normally.</li>
-     <li>The PC usually sleeps (lid closed, power button) rather than restarting.</li>
-     <li>You clicked Restart and the PC came back with everything still open.</li>
-    </ul>
-   </div>
-   <div>
-    <h3>Probably something else</h3>
-    <ul class="marks no">
-     <li>Apps won't open from anywhere, desktop included.</li>
-     <li>Only one app fails, wherever you open it from.</li>
-     <li>The app fails even with Run as administrator.</li>
-     <li>UAC is switched off (the checker below tells you). Store apps refuse to run that way.</li>
-     <li>A work or school PC that blocks apps by policy.</li>
-    </ul>
-   </div>
-  </div>
+<main>
+<section class="intro wrap" aria-labelledby="h-sym">
+ <div data-rise>
+  <p class="lead"><strong>Windows runs the Start menu and Search in two processes of their own, apart from the desktop.</strong> When those two go weeks without a fresh start, clicking an app in Search can do nothing at all, while the same app opens fine from a desktop shortcut.</p>
+ </div>
+ <div class="cols4" data-rise>
+  <div><h2 id="h-sym">You'll recognise it.</h2> Clicking an app in Search or Start does nothing, or it flashes and closes. Right-click it, choose Run as administrator, and the same app opens. Desktop shortcuts and File Explorer still work normally.</div>
+  <div><h2>What goes stale.</h2> StartMenuExperienceHost and SearchHost, the two processes behind Start and Search. They keep running through sleep and closing the lid, so on a laptop that rarely restarts they can run for weeks.</div>
+  <div><h2>Why admin still works.</h2> Run as administrator sends the launch a different way, through the Windows permission prompt. That is our best explanation for why it still works. We saw it happen, but we haven't proven the exact cause.</div>
+  <div><h2>When it's something else.</h2> Apps won't open from anywhere, desktop included. One app fails wherever you open it. It fails even as administrator. UAC is turned off. A work PC blocks apps by policy. Then this guide probably isn't your fix.</div>
  </div>
 </section>
 
-<section class="band" id="fix">
- <div class="wrap">
-  <h2>Fix it now: restart Start and Search</h2>
-  <p class="sub">Both ways do the same thing. Windows reopens the two processes by itself, and your open apps and files are not touched. Don't use Search to open these tools, since Search is the broken part.</p>
-  <div class="cols" style="margin-top:18px">
-   <div class="card">
-    <h3>With Task Manager, no typing</h3>
-    <ol class="steps">
-     <li>Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd> to open Task Manager.</li>
-     <li>On the Processes tab, find <b>Start</b>. Right-click it and choose <b>End task</b>.</li>
-     <li>Do the same for <b>Search</b>.</li>
-     <li>Press the Windows key and open an app from Search. It should start normally.</li>
-    </ol>
-   </div>
-   <div class="card">
-    <h3>With one line of PowerShell</h3>
-    <ol class="steps">
-     <li>Press <kbd>Win</kbd> <kbd>R</kbd>, type <code>powershell</code> and press Enter. No admin needed.</li>
-     <li>Paste this line and press Enter:</li>
-    </ol>
-    <div class="codebox" style="margin-top:6px">
-     <div class="codehead"><span>PowerShell</span><button class="btn" type="button" data-copy="oneliner" id="copy-one">Copy</button></div>
-     <pre id="oneliner">Stop-Process -Name StartMenuExperienceHost, SearchHost -Force</pre>
-    </div>
-   </div>
+<section class="how" id="fix" aria-labelledby="how-h">
+ <div class="how-l">
+  <div class="fade" id="how-text" aria-live="polite">
+   <h2 id="how-h">First, open Task Manager</h2>
+   <p class="how-note" id="how-note">Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd>. Don't open it from Search: Search is the part that's broken.</p>
   </div>
+ </div>
+ <div class="how-r">
+  <div class="tm fade" id="tm" data-ui aria-label="Task Manager, Processes tab"></div>
+ </div>
+ <div class="track">
+  <label for="stage" class="small" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Step through the fix</label>
+  <div class="rail" aria-hidden="true"><i></i></div>
+  <input type="range" id="stage" min="0" max="3" step="1" value="0">
+  <ol id="stops">
+   <li class="on"><button type="button" data-go="0">Open</button></li>
+   <li><button type="button" data-go="1">End Start</button></li>
+   <li><button type="button" data-go="2">End Search</button></li>
+   <li><button type="button" data-go="3">Try again</button></li>
+  </ol>
  </div>
 </section>
 
-<section class="band alt" id="checker">
- <div class="wrap">
-  <h2>Not sure? Run the checker first</h2>
-  <div class="cols3">
-   <div>
-    <p>This script reads your settings and the System event log, then tells you how closely your PC matches. It changes nothing unless you answer yes, and then it only restarts Start and Search.</p>
-    <h3 style="margin-top:18px">What it checks</h3>
-    <ul class="marks yes">
-     <li>When Windows really last started. Sleep doesn't count.</li>
-     <li>How long Start and Search have been running.</li>
-     <li>Restarts that were requested but never happened.</li>
-     <li>Sleeps, app updates blocked by files in use, and work waiting for a restart.</li>
-     <li>Whether UAC is on, and whether Fast Startup is on.</li>
-    </ul>
-    <h3 style="margin-top:18px">How to run it</h3>
-    <ol class="steps">
-     <li>Press <kbd>Win</kbd> <kbd>R</kbd>, type <code>powershell</code>, press Enter.</li>
+<section class="wrap" id="checker" aria-labelledby="ck-h">
+ <div class="plate">
+  <div class="plate-l">
+   <h2 id="ck-h">Or check first</h2>
+   <p class="intro-s">A short PowerShell script that reads your PC's own logs and tells you whether this is your problem.</p>
+   <div class="notes-l"></div>
+  </div>
+  <div class="ps" data-ui id="ps" aria-label="What the checker printed on the example PC">
+   <div class="ps-tab"><span>Windows PowerShell</span></div>
+<pre><span class="l">PS C:\Users\you&gt; <span class="y">(paste the script, press Enter)</span></span>
+<span class="l"><span class="c">Start/Search launch checker</span></span>
+<span class="l" data-k="boot">  <span class="w">[WARN]</span> Windows last started 21 days ago (11/11/2026 12:26:58). Sleep and closing the lid don't count.</span>
+<span class="l" data-k="hosts">  <span class="w">[WARN]</span> Start and Search have been running for 21 days without a fresh start.</span>
+<span class="l" data-k="info">  <span class="i">[INFO]</span> 120 app update(s) failed since then because the app was in use. They finish after a restart.</span>
+<span class="l" data-k="req">  <span class="w">[WARN]</span> A restart was requested 1 time(s) since then (last at 12/03/2026 00:43:41, by StartMenuExperienceHost.exe), but Windows never restarted.</span>
+<span class="l" data-k="info">  <span class="i">[INFO]</span> The PC has gone to sleep 59 time(s) since Windows last started.</span>
+<span class="l" data-k="safe">  <span class="o">[OK  ]</span> UAC is on.</span>
+<span class="l" data-k="verdict"><span class="w">Verdict: strong match. Start and Search are most likely stale.</span></span>
+<span class="l" data-k="ask">Restart the Start and Search processes now? Nothing else is closed. (Y/n): <span class="y">y</span></span>
+<span class="l" data-k="ask">  <span class="o">[OK  ]</span> Start and Search restarted. Try opening an app from Search now.</span>
+</pre>
+  </div>
+  <div class="plate-r"><div class="notes-r"></div></div>
+  <div class="notes-m"></div>
+  <div class="plate-foot">
+   <div class="run">
+    <h3>How to run it</h3>
+    <ol>
+     <li>Press <kbd>Win</kbd> <kbd>R</kbd>, type <code>powershell</code> and press Enter. You don't need admin rights.</li>
      <li>Copy the script, paste it into the window, press Enter.</li>
-     <li>Read the verdict, then answer <b>Y</b> to restart Start and Search, or <b>N</b> to leave everything as it is.</li>
+     <li>Read the verdict. Answer <b>Y</b> to restart Start and Search, or <b>N</b> to change nothing.</li>
     </ol>
-    <p class="sub" style="margin-top:12px">Pasting into the window works even where running .ps1 files is blocked. Read the script before you run it; it's short. It's also on <a href="https://github.com/1devansh/start-search-fix/blob/main/Check-StartSearch.ps1">GitHub</a>.</p>
-   </div>
-   <div>
-    <div class="codebox">
-     <div class="codehead"><span>Check-StartSearch.ps1</span><button class="btn" type="button" data-copy="script" id="copy-script">Copy script</button></div>
-     <pre class="tall" id="script"></pre>
-    </div>
-    <div class="codebox" style="margin-top:16px">
-     <div class="codehead"><span>What it reports for the example PC, before the fix</span></div>
-<pre class="out">Start/Search launch checker
-
-  <span class="w">[WARN]</span> Windows last started 21 days ago (11/11/2026 12:26:58). Sleep and closing the lid don't count.
-  <span class="w">[WARN]</span> Start and Search have been running for 21 days without a fresh start.
-  <span class="i">[INFO]</span> 120 app update(s) failed since then because the app was in use. They finish after a restart.
-  <span class="w">[WARN]</span> A restart was requested 1 time(s) since then (last at 12/03/2026 00:43:41, by StartMenuExperienceHost.exe), but Windows never restarted.
-  <span class="i">[INFO]</span> The PC has gone to sleep 59 time(s) since Windows last started.
-  <span class="i">[INFO]</span> Waiting for a restart: files waiting to be replaced.
-  <span class="o">[OK  ]</span> UAC is on.
-  <span class="i">[INFO]</span> Fast Startup is on, so "Shut down" resumes the old session. Use "Restart" for a clean start.
-
-Verdict: strong match. Start and Search are most likely stale.</pre>
+    <div class="acts">
+     <button class="btn ink" type="button" id="copy-script" data-copy="script-full">Copy the script</button>
+     <a href="https://github.com/1devansh/start-search-fix/blob/main/Check-StartSearch.ps1">Read it on GitHub</a>
     </div>
    </div>
+   <div class="one">
+    <h3>Only want the fix?</h3>
+    <p style="max-width:44ch">This one line does what the Task Manager steps do. Run it in the same PowerShell window.</p>
+    <div class="codeline"><code id="oneliner">Stop-Process -Name StartMenuExperienceHost, SearchHost -Force</code><button class="btn ink" type="button" id="copy-one" data-copy="oneliner">Copy</button></div>
+   </div>
+   <details>
+    <summary>Show the whole script</summary>
+    <pre class="full" id="script-full"></pre>
+   </details>
   </div>
  </div>
 </section>
 
-<section class="band" id="restart">
- <div class="wrap">
-  <h2>Then restart Windows for real</h2>
-  <div class="cols">
+<section class="show" id="restart" aria-labelledby="up-h">
+ <div class="show-copy">
+  <h2 id="up-h">Windows <span class="wd" id="up-word">never</span> restarted.</h2>
+  <p>Then do one real restart. To check it worked, open Task Manager, go to Performance, then CPU, and type the Up time you see below. <a href="#faq" data-q="restart">How to restart properly</a></p>
+  <p class="verdict" id="up-verdict" role="status" aria-live="polite">21 days since Windows last started. Clicking Restart didn't do it.</p>
+ </div>
+ <div class="ut" data-ui>
+  <div class="ut-row">
    <div>
-    <p>Restarting Start and Search gets you working again. A real restart clears the rest: stuck app updates install and pending files get replaced.</p>
-    <ul class="marks yes">
-     <li>Use <b>Start, Power, Restart</b>. Avoid <b>Shut down</b>: with Fast Startup on, Windows saves its core session and resumes it at power-on, so it never starts fresh.</li>
-     <li>If you click Restart and nothing happens, or you come back to all your windows, press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd> and use the power icon in the corner. That menu doesn't depend on Start.</li>
-     <li>Or save your work, press <kbd>Win</kbd> <kbd>R</kbd> and run <code>shutdown /r /t 0</code>. It restarts at once.</li>
-    </ul>
+    <label for="uptime">Up time</label>
+    <input id="uptime" value="21:08:14:32" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="up-hint">
+    <div class="hint" id="up-hint">Days:hours:minutes:seconds. Type your own.</div>
    </div>
-   <div class="card">
-    <h3>Check that it really restarted</h3>
-    <ol class="steps">
-     <li>Open Task Manager with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd>.</li>
-     <li>Go to <b>Performance</b>, then <b>CPU</b>.</li>
-     <li>Look at <b>Up time</b>. After a real restart it shows minutes. If it still shows days, Windows never restarted.</li>
-    </ol>
-   </div>
+  </div>
+  <div class="stats"><span>Utilization<b>4%</b></span><span>Processes<b>312</b></span><span>Handles<b>148,906</b></span></div>
+  <div class="ut-g" style="margin-top:.9em"><span>CPU</span><span>% Utilization, 60 seconds</span></div>
+  <svg viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="72" fill="#f1f6fb"/><polyline id="cpu" fill="#d4e6f6" stroke="#2b88d8" stroke-width="1.5" points=""/></svg>
+ </div>
+</section>
+
+<section class="wrap" aria-labelledby="pf-h">
+ <div class="proof" data-rise>
+  <div class="tile head"><h2 id="pf-h">One PC, 21 days</h2><p>The case this guide comes from, read from that PC's System event log between 11 November and 3 December 2026.</p></div>
+  <div class="tile"><span class="n">21 days</span><p>since Windows last really started.</p></div>
+  <div class="tile"><span class="n">59</span><p>times it went to sleep instead of restarting.</p></div>
+  <div class="tile"><span class="n">1</span><p>restart chosen from Start that never happened.</p></div>
+  <div class="tile"><span class="n">120</span><p>app updates that failed because their files were in use.</p></div>
+  <div class="tile"><span class="n">2</span><p>tasks ended to fix it: Start and Search.</p></div>
+  <div class="tile"><span class="n">0</span><p>admin rights needed for the fix.</p></div>
+  <div class="tile wide">
+   <h3>The same 21 days on one timeline</h3>
+   <div class="tl"><svg id="tl" role="img" aria-label="Timeline from 11 November to 3 December 2026. Windows ran the whole time and went to sleep 59 times. Start and Search ran without a break until they were restarted on 3 December. Blocked app updates appear almost every day. A restart chosen from Start on 3 December never took place."></svg></div>
+   <ul class="legend">
+    <li><i style="background:var(--surface-2);outline:2px solid var(--muted);outline-offset:-2px"></i>Running</li>
+    <li><i style="background:var(--muted)"></i>Notch: went to sleep</li>
+    <li><i style="background:#b4412f"></i>Restart chosen from Start, 3 Dec 00:43. It never happened.</li>
+    <li><i style="background:var(--accent)"></i>Start and Search ended, 3 Dec 01:27. Apps open again.</li>
+   </ul>
   </div>
  </div>
 </section>
 
-<section class="band alt" id="why">
- <div class="wrap">
-  <h2>What we know, and what we don't</h2>
-  <div class="cols">
-   <div>
-    <h3>Seen on the example PC</h3>
-    <ul class="marks yes">
-     <li>Start and Search run in their own processes, <code>StartMenuExperienceHost</code> and <code>SearchHost</code>. Desktop shortcuts are opened by File Explorer instead, which is why those kept working.</li>
-     <li>Both processes had run without a break for 21 days while the PC slept 59 times.</li>
-     <li>Opening the same apps through Explorer without admin rights worked, so the apps and Windows' launch path were fine.</li>
-     <li>Ending just those two processes fixed Search straight away.</li>
-     <li>A restart chosen from the broken Start menu was logged as requested, but Windows never went down.</li>
-    </ul>
-   </div>
-   <div>
-    <h3>Ruled out there</h3>
-    <ul class="marks no">
-     <li>UAC settings: on, at the default level.</li>
-     <li>Shortcut file types: registered correctly.</li>
-     <li>App blocking policies (AppLocker, software restriction): none.</li>
-     <li>Compatibility flags forcing "run as administrator": none.</li>
-    </ul>
-    <p class="sub" style="margin-top:14px">What we can't say is exactly why a long-running Start process stops launching apps while Run as administrator still works. This is one PC's case and the fix that worked on it, not a proven root cause.</p>
-   </div>
+<section class="faq wrap" id="faq" aria-labelledby="faq-h">
+ <div class="grid">
+  <div class="faq-col">
+   <h2 id="faq-h">Common questions</h2>
+   <ul class="faq-list" role="tablist" aria-orientation="vertical" id="qs">
+    <li data-id="restart"><button class="q" type="button" role="tab">How do I restart Windows properly?</button><div class="a" role="tabpanel"><p>Use Start, Power, Restart. Not Shut down: with Fast Startup on, Shut down doesn't fully restart Windows, and the Up time keeps counting.</p><p>If Restart does nothing, press <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd> and use the power icon in the corner. Or save your work, press <kbd>Win</kbd> <kbd>R</kbd> and run <code>shutdown /r /t 0</code>.</p></div></li>
+    <li data-id="lose"><button class="q" type="button" role="tab">Will I lose anything I have open?</button><div class="a" role="tabpanel"><p>No. Ending Start and Search only closes the Start menu and the search panel. Windows reopens both within a second or two, and your apps, windows and files stay as they are.</p></div></li>
+    <li data-id="why-restart"><button class="q" type="button" role="tab">I restarted already. Why didn't that fix it?</button><div class="a" role="tabpanel"><p>Check the Up time: the restart may never have happened. On the example PC, closing the lid meant sleep, 59 times, and the one Restart chosen from the broken Start menu was logged but never carried out.</p></div></li>
+    <li data-id="admin"><button class="q" type="button" role="tab">Why does Run as administrator still work?</button><div class="a" role="tabpanel"><p>It sends the launch a different way, through the Windows permission prompt, so it doesn't depend on the same path. That is our best explanation. We saw it on the example PC; we haven't proven it.</p></div></li>
+    <li data-id="safe"><button class="q" type="button" role="tab">Is the checker script safe to run?</button><div class="a" role="tabpanel"><p>It reads a few settings and the System event log, then asks before it changes anything. The only change it can make is ending Start and Search. No admin rights, no downloads, no internet. Every line is on GitHub to read first.</p></div></li>
+    <li data-id="need"><button class="q" type="button" role="tab">Do I need the script at all?</button><div class="a" role="tabpanel"><p>No. The Task Manager steps are the whole fix. The script is there if you want to check first whether your PC matches.</p></div></li>
+    <li data-id="still"><button class="q" type="button" role="tab">What if it still doesn't work?</button><div class="a" role="tabpanel"><p>Do one real restart and check the Up time shows minutes. If Search still won't open apps, the cause is probably something else. Open an issue on GitHub with your Windows version and what happens when you click an app.</p></div></li>
+    <li data-id="win10"><button class="q" type="button" role="tab">Does this apply to Windows 10?</button><div class="a" role="tabpanel"><p>We've only tested it on Windows 11, build 26200. If you try it on Windows 10, tell us on GitHub how it went.</p></div></li>
+    <li data-id="ruled"><button class="q" type="button" role="tab">What did you rule out?</button><div class="a" role="tabpanel"><p>On the example PC: UAC settings, shortcut file types, AppLocker and software restriction policies, and compatibility flags forcing admin. The same apps opened without admin when started through File Explorer.</p></div></li>
+   </ul>
   </div>
+  <div class="pane" id="pane" aria-live="polite"></div>
  </div>
 </section>
 
-<footer class="band" id="feedback">
- <div class="wrap cols">
-  <div>
-   <h2>Did this work for you?</h2>
-   <p>Tell us on GitHub (needs a free account). Reports from other PCs are how we find out how common this cause really is.</p>
-   <div class="acts">
-    <a class="btn" href="https://github.com/1devansh/start-search-fix/issues/new?title=Worked%20for%20me&amp;body=Windows%20version%20(Settings%20%3E%20System%20%3E%20About)%3A%0A%0AWhich%20fix%20I%20used%20(Task%20Manager%2C%20PowerShell%20line%2C%20checker%20script)%3A%0A%0AChecker%20verdict%2C%20if%20I%20ran%20it%3A%0A">It worked</a>
-    <a class="btn ghost" href="https://github.com/1devansh/start-search-fix/issues/new?title=Didn%27t%20work%20for%20me&amp;body=Windows%20version%20(Settings%20%3E%20System%20%3E%20About)%3A%0A%0AWhat%20I%20tried%3A%0A%0AWhat%20happens%20when%20I%20click%20an%20app%20in%20Search%3A%0A%0AChecker%20output%2C%20if%20I%20ran%20it%3A%0A">It didn't work</a>
-   </div>
+<section class="ask" aria-labelledby="ask-h">
+ <h2 id="ask-h" aria-label="Did this work?">Did this</h2>
+ <div class="mid">
+  <div class="two">
+   <a class="btn" href="https://github.com/1devansh/start-search-fix/issues/new?title=Worked%20for%20me&amp;body=Windows%20version%20(Settings%20%3E%20System%20%3E%20About)%3A%0A%0AWhich%20fix%20I%20used%20(Task%20Manager%2C%20PowerShell%20line%2C%20checker%20script)%3A%0A%0AChecker%20verdict%2C%20if%20I%20ran%20it%3A%0A">It worked</a>
+   <span class="or">or</span>
+   <a class="btn alt" href="https://github.com/1devansh/start-search-fix/issues/new?title=Didn%27t%20work%20for%20me&amp;body=Windows%20version%20(Settings%20%3E%20System%20%3E%20About)%3A%0A%0AWhat%20I%20tried%3A%0A%0AWhat%20happens%20when%20I%20click%20an%20app%20in%20Search%3A%0A%0AChecker%20output%2C%20if%20I%20ran%20it%3A%0A">It didn't</a>
   </div>
-  <div>
-   <p>Free and open source under the MIT license. Every line of the guide and the script is on <a href="https://github.com/1devansh/start-search-fix">GitHub</a>, so you can read it before you run anything.</p>
-   <p>Tested on Windows 11, build 26200, December 2026. The checker runs in Windows PowerShell 5.1 without admin rights.</p>
-  </div>
+  <p class="then">Either opens a short GitHub issue with the questions filled in (a free account is needed). Reports from other PCs show how common this really is.</p>
  </div>
+ <p class="ask-2" aria-hidden="true">work?</p>
+</section>
+</main>
+
+<footer>
+ <span>A free fix guide for Windows 11.</span>
+ <nav aria-label="Project">
+  <a href="https://github.com/1devansh/start-search-fix">Source on GitHub</a>
+  <a href="https://github.com/1devansh/start-search-fix/blob/main/LICENSE">MIT license</a>
+  <a href="https://buymeacoffee.com/1devanshbuilds">Buy me a coffee</a>
+ </nav>
+ <span class="r">2026. No ads, no analytics.</span>
 </footer>
 
 <script type="text/plain" id="src">
@@ -380,7 +667,7 @@ if ($sys -and $sys.EnableLUA -eq 0) {
   Show OK 'UAC is on.'
 }
 $hiber = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -ErrorAction SilentlyContinue).HiberbootEnabled
-if ($hiber -eq 1) { Show INFO 'Fast Startup is on, so "Shut down" resumes the old session. Use "Restart" for a clean start.' }
+if ($hiber -eq 1) { Show INFO 'Fast Startup is on, so "Shut down" does not fully restart Windows (Up time keeps counting). Use "Restart".' }
 
 # Verdict
 Write-Host ''
@@ -417,8 +704,10 @@ Write-Host ''
 <script>
 {
 const $ = id => document.getElementById(id);
-$('script').textContent = $('src').textContent.replace(/^\s*\n/, '');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('script-full').textContent = $('src').textContent.replace(/^\s*\n/, '');
 
+/* copy */
 async function copyText(text, btn, label) {
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
@@ -429,8 +718,8 @@ async function copyText(text, btn, label) {
     ta.remove();
   }
   if (!ok) {
-    const pre = $(btn.dataset.copy), r = document.createRange();
-    r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    const el = $(btn.dataset.copy), r = document.createRange();
+    r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
   }
   btn.textContent = ok ? 'Copied' : 'Selected: press Ctrl+C';
   btn.classList.toggle('done', ok);
@@ -441,40 +730,205 @@ for (const b of document.querySelectorAll('[data-copy]')) {
   b.addEventListener('click', () => copyText($(b.dataset.copy).textContent, b, label));
 }
 
+/* hero: the search panel */
+const st = $('ws-status');
+const msgs = {
+  open: ['bad', 'Nothing opened. This is the problem.'],
+  admin: ['good', 'Notepad opened, but only as administrator.'],
+  loc: ['', 'File location opened. Explorer still works.'],
+  pin: ['', 'Pinned. Only launching from here is broken.']
+};
+let busy;
+for (const b of document.querySelectorAll('.ws-acts button')) {
+  b.addEventListener('click', () => {
+    clearTimeout(busy);
+    st.className = 'ws-status'; st.textContent = 'Starting...';
+    busy = setTimeout(() => { const [c, t] = msgs[b.dataset.act]; st.className = 'ws-status ' + c; st.textContent = t; }, b.dataset.act === 'open' ? 900 : 500);
+  });
+}
+
+/* how it works: Task Manager states */
+const steps = [
+  { h: 'First, open Task Manager', n: 'Press <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Esc</kbd>. Don\'t open it from Search: Search is the part that\'s broken.', sel: null, menu: false, fresh: false },
+  { h: 'Then end the Start task', n: 'On the Processes tab, find <b>Start</b>. Right-click it and choose <b>End task</b>. It closes and Windows starts it again straight away.', sel: 'Start', menu: true, fresh: false },
+  { h: 'Then end Search too', n: 'Do the same for <b>Search</b>. Your open apps, windows and files are not touched.', sel: 'Search', menu: true, fresh: false },
+  { h: 'Now try Search again', n: 'Press the Windows key and open an app. Both tasks are back with a fresh start, so it should open normally. Then do one real restart.', sel: null, menu: false, fresh: true }
+];
+const rows = fresh => [
+  ['grp', 'Apps (2)'],
+  ['Task Manager', '', '1.2%', '64.0 MB', '#2b88d8'],
+  ['Windows PowerShell', '', '0%', '58.3 MB', '#1f3b70'],
+  ['grp', 'Background processes (94)'],
+  ['Search', '', '0%', fresh ? '126.1 MB' : '101.0 MB', '#5c6bc0'],
+  ['Start', '', '0%', fresh ? '134.5 MB' : '170.0 MB', '#0067c0'],
+  ['Runtime Broker', '', '0%', '18.4 MB', '#8a8a8a'],
+  ['grp', 'Windows processes (122)'],
+  ['Windows Explorer', '', '0.4%', '334.5 MB', '#e8a33d']
+];
+function renderTm(s) {
+  const r = rows(s.fresh).map(x => x[0] === 'grp'
+    ? `<tr class="grp"><td colspan="4">${x[1]}</td></tr>`
+    : `<tr class="${s.sel === x[0] ? 'sel' : ''} ${s.fresh && (x[0] === 'Start' || x[0] === 'Search') ? 'new' : ''}"><td><span class="pi" style="background:${x[4]}"></span>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('');
+  const menu = s.menu ? `<div class="tm-menu" aria-hidden="true"><div>Expand</div><div class="hot">End task</div><div>Efficiency mode</div><div class="sep"></div><div>Open file location</div><div>Properties</div></div>` : '';
+  $('tm').innerHTML = `<div class="tm-top"><i></i>Task Manager</div><div class="tm-title">Processes<span>Run new task</span></div><div class="wrapm"><table><thead><tr><th>Name</th><th>Status</th><th>CPU</th><th>Memory</th></tr></thead><tbody>${r}</tbody></table>${menu}</div>`;
+}
+function placeMenu() { const m = $('tm').querySelector('.tm-menu'), r = $('tm').querySelector('tr.sel'); if (m && r) m.style.top = (r.offsetTop + r.offsetHeight - 4) + 'px'; }
+const range = $('stage'), stops = [...document.querySelectorAll('#stops li')];
+let cur = -1;
+function go(i) {
+  i = +i; if (i === cur) return;
+  const first = cur === -1; cur = i;
+  range.value = i; range.parentNode.style.setProperty('--p', (i / 3 * 100) + '%');
+  stops.forEach((li, k) => li.classList.toggle('on', k === i));
+  const apply = () => { $('how-h').textContent = steps[i].h; $('how-note').innerHTML = steps[i].n; renderTm(steps[i]); placeMenu(); $('how-text').classList.remove('out'); $('tm').classList.remove('out'); };
+  if (first || reduce) { apply(); return; }
+  $('how-text').classList.add('out'); $('tm').classList.add('out');
+  setTimeout(apply, 200);
+}
+range.addEventListener('input', () => go(range.value));
+for (const b of document.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(b.dataset.go));
+go(0);
+
+/* checker: margin notes */
+const notes = [
+  ['boot', 'l', 'When Windows really started', 'Sleep and closing the lid don\'t count, so it reads the real start time.'],
+  ['hosts', 'l', 'How long Start and Search ran', 'Weeks without a fresh start is the pattern.'],
+  ['req', 'l', 'Restarts that never happened', 'A restart that was asked for but never took place.'],
+  ['info', 'r', 'Supporting signs', 'Sleeps and blocked updates are shown, but don\'t count toward the verdict.'],
+  ['verdict', 'r', 'A verdict, then a question', 'It asks before touching anything. Answer N and nothing changes.'],
+  ['ask', 'r', 'Only two tasks', 'Yes ends Start and Search. Windows reopens them by itself.']
+];
+const ps = $('ps');
+const noteEls = notes.map(([k, side, t, d]) => {
+  const el = document.createElement('p');
+  el.className = 'note'; el.tabIndex = 0; el.dataset.k = k; el.dataset.side = side;
+  el.innerHTML = `<b>${t}</b>${d}`;
+  const on = () => { ps.classList.add('dim'); ps.querySelectorAll('.l').forEach(l => l.classList.toggle('lit', l.dataset.k === k)); };
+  const off = () => { ps.classList.remove('dim'); };
+  el.addEventListener('mouseenter', on); el.addEventListener('focus', on);
+  el.addEventListener('mouseleave', off); el.addEventListener('blur', off);
+  return el;
+});
+const wide = matchMedia('(min-width: 981px)');
+function placeNotes() {
+  const L = document.querySelector('.notes-l'), R = document.querySelector('.notes-r'), M = document.querySelector('.notes-m');
+  if (wide.matches) {
+    const pr = ps.getBoundingClientRect();
+    let lastL = 0, lastR = 0;
+    for (const el of noteEls) {
+      const host = el.dataset.side === 'l' ? L : R;
+      host.appendChild(el);
+      const line = ps.querySelector(`.l[data-k="${el.dataset.k}"]`);
+      const hostTop = host.getBoundingClientRect().top;
+      let top = line.getBoundingClientRect().top - hostTop;
+      const last = el.dataset.side === 'l' ? lastL : lastR;
+      top = Math.max(top, last, 0);
+      el.style.top = Math.max(0, top) + 'px';
+      const end = top + el.offsetHeight + 20;
+      if (el.dataset.side === 'l') lastL = end; else lastR = end;
+    }
+  } else {
+    for (const el of noteEls) { el.style.top = ''; M.appendChild(el); }
+  }
+}
+placeNotes();
+const notesObserver = new ResizeObserver(() => placeNotes());
+notesObserver.observe(ps);
+wide.addEventListener('change', placeNotes);
+document.fonts && document.fonts.ready.then(placeNotes);
+
+/* up time: the live control */
+const up = $('uptime'), show = $('restart');
+function readUptime(v) {
+  v = v.trim().toLowerCase();
+  let m = v.match(/^(\d+)\s*d(?:ays?)?/);
+  if (m) return { d: +m[1], h: 0 };
+  const p = v.split(/[:.\s]+/).filter(Boolean).map(Number);
+  if (!p.length || p.some(isNaN)) return null;
+  if (p.length === 4) return { d: p[0], h: p[1] };
+  if (p.length === 3) return { d: 0, h: p[0] };
+  if (p.length <= 2) return { d: 0, h: 0 };
+  return null;
+}
+function judge() {
+  const u = readUptime(up.value);
+  const word = $('up-word'), out = $('up-verdict');
+  if (!u) { out.textContent = 'Type it the way Task Manager shows it, like 21:08:14:32.'; return; }
+  const fresh = u.d === 0;
+  show.classList.toggle('fresh', fresh);
+  word.textContent = fresh ? 'really' : 'never';
+  out.textContent = fresh
+    ? (u.h === 0 ? 'Under an hour. That was a real restart.' : `${u.h} hour${u.h === 1 ? '' : 's'}. That was a real restart.`)
+    : `${u.d} day${u.d === 1 ? '' : 's'} since Windows last started. Whatever you clicked, it didn't restart.`;
+}
+up.addEventListener('input', judge);
+judge();
+
+/* cpu graph: a slow moving picture */
+const cpu = $('cpu');
+let seed = 7, pts = Array.from({ length: 61 }, () => 0);
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+for (let k = 0; k < 61; k++) pts[k] = 4 + rnd() * 10 + (rnd() > .9 ? 18 : 0);
+function drawCpu() { cpu.setAttribute('points', '0,72 ' + pts.map((v, k) => `${(k / 60 * 400).toFixed(1)},${(72 - v / 100 * 72 * 2.2).toFixed(1)}`).join(' ') + ' 400,72'); }
+drawCpu();
+if (!reduce) setInterval(() => { pts.shift(); pts.push(4 + rnd() * 10 + (rnd() > .9 ? 18 : 0)); drawCpu(); }, 1000);
+
+/* timeline */
 const t = s => new Date(s).getTime();
 const boot = t('2026-11-11T12:26'), reqT = t('2026-12-03T00:43'), fixT = t('2026-12-03T01:27'), endT = t('2026-12-03T08:00');
 const sleeps = '11-11T23:08 11-12T02:08 11-12T04:32 11-12T07:32 11-12T11:39 11-12T12:22 11-12T15:30 11-12T21:29 11-13T02:38 11-13T05:38 11-13T14:08 11-13T14:34 11-13T15:31 11-13T18:13 11-13T18:38 11-13T21:38 11-14T07:59 11-14T10:59 11-15T04:11 11-15T15:09 11-15T23:11 11-16T05:05 11-16T08:05 11-17T02:53 11-17T06:34 11-17T09:34 11-17T22:07 11-18T04:22 11-18T13:25 11-19T04:00 11-19T07:01 11-20T00:04 11-20T03:04 11-20T12:43 11-20T21:25 11-21T03:04 11-21T04:17 11-21T07:17 11-21T16:33 11-21T18:17 11-22T21:02 11-23T01:47 11-23T21:11 11-24T01:41 11-24T10:34 11-27T00:37 11-27T03:37 11-28T06:53 11-29T04:57 11-30T01:50 11-30T12:44 11-30T16:10 11-30T17:31 11-30T22:05 12-01T03:27 12-01T10:16 12-02T05:31 12-02T12:36 12-02T21:22'.split(' ').map(s => t('2026-' + s));
 const upd = [['11-12',2],['11-13',5],['11-14',4],['11-15',7],['11-16',6],['11-17',9],['11-18',6],['11-19',5],['11-20',6],['11-21',13],['11-22',4],['11-23',4],['11-24',6],['11-28',6],['11-29',4],['11-30',12],['12-01',7],['12-02',12],['12-03',2]];
-const updTotal = upd.reduce((a, d) => a + d[1], 0);
 const ticks = ['11-11','11-15','11-19','11-23','11-27','12-01'];
-const mon = {'11':'Nov','12':'Dec'};
-
-const svg = $('plate');
-const draw = () => {
-  const W = svg.clientWidth, H = svg.clientHeight, L = 2, R = 4;
-  if (!W || !H) return;
-  const narrow = W < 520;
+const mon = { '11': 'Nov', '12': 'Dec' };
+const svg = $('tl');
+function drawTl() {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const narrow = W < 560, L = 0, R = 2;
   const x = v => L + (v - boot) / (endT - boot) * (W - L - R);
-  const y1 = 26, h1 = 38, y2 = y1 + h1 + 46, h2 = 18, y3 = y2 + h2 + 46, axisY = H - 22, h3 = axisY - y3 - 6;
+  const y1 = 22, h1 = 40, y2 = y1 + h1 + 44, h2 = 18, y3 = y2 + h2 + 44, axisY = H - 22, h3 = Math.max(24, axisY - y3 - 6);
   const maxU = Math.max(...upd.map(d => d[1]));
-  const dayW = Math.max(2, (W - L - R) / ((endT - boot) / 864e5) - (narrow ? 1 : 3));
+  const dayW = Math.max(2, (W - L - R) / ((endT - boot) / 864e5) - (narrow ? 1 : 4));
   let s = '';
-  s += `<text class="t" x="${L}" y="${y1 - 9}">${narrow ? 'Windows: 21 days, 59 sleeps' : 'Windows itself: 21 days without a restart, 59 sleeps'}</text>`;
-  s += `<rect x="${x(boot)}" y="${y1}" width="${x(endT) - x(boot)}" height="${h1}" rx="3" fill="var(--bar)"/>`;
-  s += sleeps.map(v => `<rect x="${x(v) - 1}" y="${y1 + h1 * 0.35}" width="2" height="${h1 * 0.65}" fill="var(--bg)"/>`).join('');
-  s += `<text class="t" x="${L}" y="${y2 - 9}">${narrow ? 'Start and Search processes' : 'Start and Search processes: no fresh start until the fix'}</text>`;
-  s += `<rect x="${x(boot)}" y="${y2}" width="${x(fixT) - x(boot)}" height="${h2}" rx="3" fill="var(--bar)"/>`;
-  s += `<rect class="fixbar" x="${x(fixT)}" y="${y2 - 4}" width="${Math.max(6, x(endT) - x(fixT))}" height="${h2 + 8}" rx="2" fill="var(--sky)"/>`;
-  s += `<text class="t" x="${L}" y="${y3 - 9}">${narrow ? 'Blocked app updates: ' + updTotal : 'App updates blocked because their files were in use: ' + updTotal}</text>`;
-  s += upd.map(([d, n]) => { const cx = x(t('2026-' + d + 'T12:00')), bh = Math.max(2, n / maxU * h3); return `<rect x="${cx - dayW / 2}" y="${y3 + h3 - bh}" width="${dayW}" height="${bh}" fill="#6f8fb0"/>`; }).join('');
-  s += `<line x1="${x(reqT)}" x2="${x(reqT)}" y1="${y1 - 4}" y2="${axisY}" stroke="var(--pink)" stroke-width="3"/>`;
-  s += `<line x1="${L}" x2="${W - R}" y1="${axisY}" y2="${axisY}" stroke="var(--edge)"/>`;
-  s += ticks.filter((d, i) => !narrow || i % 2 === 0).map(d => { const [m, dd] = d.split('-'); const tx = x(t('2026-' + d + 'T00:00')); return `<line x1="${tx}" x2="${tx}" y1="${axisY}" y2="${axisY + 5}" stroke="var(--soft)"/><text x="${tx}" y="${axisY + 19}" text-anchor="${tx < 20 ? 'start' : 'middle'}">${+dd} ${mon[m]}</text>`; }).join('');
-  s += `<text x="${W - R}" y="${axisY + 19}" text-anchor="end" style="fill:var(--pink);font-weight:600">3 Dec</text>`;
+  s += `<text class="k" x="${L}" y="${y1 - 8}">${narrow ? 'Windows itself' : 'Windows itself: running the whole time'}</text>`;
+  s += `<rect x="${x(boot)}" y="${y1}" width="${x(endT) - x(boot)}" height="${h1}" fill="var(--surface-2)"/>`;
+  s += sleeps.map(v => `<rect x="${x(v) - 1}" y="${y1 + h1 * .3}" width="2" height="${h1 * .7}" fill="var(--muted)"/>`).join('');
+  s += `<text class="k" x="${L}" y="${y2 - 8}">${narrow ? 'Start and Search' : 'Start and Search: no fresh start until the fix'}</text>`;
+  s += `<rect x="${x(boot)}" y="${y2}" width="${x(fixT) - x(boot)}" height="${h2}" fill="var(--surface-2)"/>`;
+  s += `<rect x="${x(fixT)}" y="${y2 - 4}" width="${Math.max(6, x(endT) - x(fixT))}" height="${h2 + 8}" fill="var(--accent)"/>`;
+  s += `<text class="k" x="${L}" y="${y3 - 8}">${narrow ? 'Blocked app updates' : 'App updates blocked because their files were in use'}</text>`;
+  s += upd.map(([d, n]) => { const cx = x(t('2026-' + d + 'T12:00')), bh = Math.max(2, n / maxU * h3); return `<rect x="${cx - dayW / 2}" y="${y3 + h3 - bh}" width="${dayW}" height="${bh}" fill="var(--muted)"/>`; }).join('');
+  s += `<rect x="${x(reqT) - 1.5}" y="${y1 - 4}" width="3" height="${axisY - y1 + 4}" fill="#b4412f"/>`;
+  s += ticks.filter((d, i) => !narrow || i % 2 === 0).map(d => { const [m, dd] = d.split('-'); const tx = x(t('2026-' + d + 'T00:00')); return `<text x="${Math.max(tx, 0)}" y="${axisY + 18}" text-anchor="${tx < 24 ? 'start' : 'middle'}">${+dd} ${mon[m]}</text>`; }).join('');
+  s += `<text x="${W - R}" y="${axisY + 18}" text-anchor="end" class="k">3 Dec</text>`;
   svg.innerHTML = s;
-};
-const plateObserver = new ResizeObserver(draw);
-plateObserver.observe(svg);
+}
+const tlObserver = new ResizeObserver(drawTl);
+tlObserver.observe(svg);
+
+/* faq index */
+const items = [...document.querySelectorAll('#qs li')], pane = $('pane');
+function pick(li, focus) {
+  items.forEach(o => { const on = o === li; o.classList.toggle('open', on); o.querySelector('.q').setAttribute('aria-selected', on); o.querySelector('.q').tabIndex = on ? 0 : -1; });
+  const fill = () => { pane.innerHTML = li.querySelector('.a').innerHTML; pane.classList.remove('out'); };
+  if (reduce || !pane.innerHTML) fill(); else { pane.classList.add('out'); setTimeout(fill, 150); }
+  if (focus) li.querySelector('.q').focus();
+}
+items.forEach((li, k) => {
+  const q = li.querySelector('.q');
+  q.addEventListener('click', () => pick(li));
+  q.addEventListener('mouseenter', () => { if (wide.matches) pick(li); });
+  q.addEventListener('focus', () => { if (wide.matches) pick(li); });
+  q.addEventListener('keydown', e => {
+    const n = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (n) { e.preventDefault(); pick(items[(k + n + items.length) % items.length], true); }
+  });
+});
+pick(items[0]);
+for (const a of document.querySelectorAll('[data-q]')) a.addEventListener('click', () => { const li = items.find(o => o.dataset.id === a.dataset.q); if (li) pick(li); });
+
+/* entrances */
+const rise = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }, { threshold: .15 });
+document.querySelectorAll('[data-rise]').forEach(el => rise.observe(el));
 }
 </script>
 </body>

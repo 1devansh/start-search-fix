@@ -87,7 +87,7 @@ if ($sys -and $sys.EnableLUA -eq 0) {
   Show OK 'UAC is on.'
 }
 $hiber = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -ErrorAction SilentlyContinue).HiberbootEnabled
-if ($hiber -eq 1) { Show INFO 'Fast Startup is on, so "Shut down" resumes the old session. Use "Restart" for a clean start.' }
+if ($hiber -eq 1) { Show INFO 'Fast Startup is on, so "Shut down" does not fully restart Windows (Up time keeps counting). Use "Restart".' }
 
 # Verdict
 Write-Host ''
