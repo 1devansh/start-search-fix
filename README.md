@@ -34,10 +34,18 @@ To run it, open PowerShell with `Win+R` → `powershell`, then paste the whole f
 
 ## The page
 
-`index.html` is the guide as a single page, with the script embedded and a timeline of the example PC. After editing the script, run `build.ps1` to copy it into the page.
+The guide is live at **https://1devansh.github.io/start-search-fix/**. `index.html` is that page, with the script embedded and a timeline of the example PC. After editing the script, run `build.ps1` to copy it into the page.
 
 ## What this is and isn't
 
 This is one PC's case and the fix that worked on it, not a proven root cause. Things ruled out on that PC: UAC settings, shortcut file associations, AppLocker and software restriction policies, compatibility flags forcing admin, and the apps themselves, which opened fine without admin when started through File Explorer.
 
 Tested on Windows 11, build 26200, December 2026.
+
+## Did this work for you?
+
+Open an issue and say so: [it worked](https://github.com/1devansh/start-search-fix/issues/new?title=Worked%20for%20me) or [it didn't](https://github.com/1devansh/start-search-fix/issues/new?title=Didn%27t%20work%20for%20me). Include your Windows version and, if you ran it, the checker's output. Reports from other PCs show how common this cause really is.
+
+## License
+
+[MIT](LICENSE). Free to use, share and change.
