@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Hanken Grotes
 .wrap{max-width:1240px;margin:0 auto}
 h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 18px;max-width:20ch;text-wrap:balance}
 h2{font-weight:300;font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
-h3{font-size:19px;font-weight:600;margin:0 0 8px}
+h3,h2.h3{font-size:19px;font-weight:600;line-height:1.3;letter-spacing:0;margin:0 0 8px}
 p{margin:0 0 12px;max-width:68ch}
 a{color:var(--sky)}
 .lede{font-size:19px;color:var(--soft);max-width:62ch}
@@ -86,7 +86,7 @@ footer{font-size:14px;color:var(--soft)}
   </nav>
 
   <div class="plate">
-   <h3>One example PC: 21 days without a real restart, then a restart that never happened</h3>
+   <h2 class="h3">One example PC: 21 days without a real restart, then a restart that never happened</h2>
    <div class="fig" id="fig"><svg id="plate" role="img" aria-label="Timeline from 11 November to 3 December 2026. Windows ran the whole time and went to sleep 59 times. Start and Search ran unbroken until they were restarted on 3 December. 120 app updates failed along the way because their files were in use. A restart requested from the Start menu on 3 December never took place."></svg></div>
    <ul class="key">
     <li><span class="sw" style="background:var(--bar)"></span>Running</li>
