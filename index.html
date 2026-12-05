@@ -195,7 +195,7 @@ kbd{display:inline-block;font:700 .78em/1.25 var(--label);background:var(--paper
 .else h3{font-size:1.6rem;margin-bottom:8px}
 
 /* spread 2: two boxes */
-.s2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px}
+.s2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;align-items:start}
 .box{display:flex;flex-direction:column;border:var(--rule)}
 .box>h2{padding:14px 24px 12px;background:var(--cyan);border-bottom:var(--rule);font-size:var(--box);line-height:1}
 .box-b{display:flex;flex:1;flex-direction:column;padding:22px 24px 24px}
@@ -312,9 +312,9 @@ footer .coffee:hover{background:var(--ink);color:var(--yellow)}
   .co.r{left:auto;right:-22px}
   .shot-note{padding:0 0 0 14px}
   .co{left:-22px;width:40px;height:40px;margin-top:-20px;font-size:1.4rem}
-  .roundel{position:relative;top:auto;right:auto;margin:22px auto 0;transform:rotate(-6deg)}
-  .roundel:hover{transform:rotate(-2deg) scale(1.04)}
-  .qf-head{padding-right:0}
+  .qf-wrap{order:-1;margin-top:34px}
+  .roundel{top:-34px;right:-10px;width:96px;height:96px;font-size:16px}
+  .qf-head{padding-right:84px}
   .s1,.s4{grid-template-columns:minmax(0,1fr)}
   .s1-l,.s1-r,.s4>h2,.qa{grid-column:1/-1}
   .s1-r{margin-top:36px}
@@ -487,7 +487,7 @@ footer .coffee:hover{background:var(--ink);color:var(--yellow)}
      <li>Paste this line and press Enter.</li>
     </ol>
     <div class="codeline"><code id="oneliner"><mark class="hl">Stop-Process -Name StartMenuExperienceHost, SearchHost -Force</mark></code><button class="btn" type="button" data-copy="oneliner">Copy</button></div>
-    <p>Both tasks close and come straight back. Nothing else on screen changes.</p>
+    <p>PowerShell shows no message: it just returns to the prompt. Both tasks close and Windows starts them again; nothing else on screen changes.</p>
     <div class="ps" role="group" aria-label="PowerShell running the one-line fix"><div class="ps-tab">Windows PowerShell</div><pre id="ps-one"></pre></div>
    </div>
   </article>
@@ -803,7 +803,7 @@ let oneRun = 0, chkRun = 0;
 const prompt = 'PS C:\\Users\\you&gt; ';
 async function typeOne() {
   const run = ++oneRun, el = $('ps-one'), cmd = 'Stop-Process -Name StartMenuExperienceHost, SearchHost -Force';
-  const done = `${prompt}<span class="y">${cmd}</span>\n<span class="i">Start and Search close and come straight back.</span>\n${prompt}<span class="cur"></span>`;
+  const done = `${prompt}<span class="y">${cmd}</span>\n${prompt}<span class="cur"></span>`;
   if (reduce) { el.innerHTML = done; return; }
   el.innerHTML = prompt + '<span class="y"></span><span class="cur"></span>';
   const y = el.querySelector('.y');
