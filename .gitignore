@@ -1,2 +1,6 @@
 .impeccable/
 .taste-skill/
+
+# worker run logs
+.delegate/runs/
+.delegate/
